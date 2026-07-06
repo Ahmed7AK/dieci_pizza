@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DIECI PIZZA — دايسي بيتزا | Wood-Fired Neapolitan Pizza, Abu Dhabi</title>
+<meta name="description" content="Dieci Pizza — wood-fired Neapolitan pizza on Al Falah Street, Al Zaab, Abu Dhabi. Ten ingredients. Ninety seconds. Order on WhatsApp: +971 56 702 4000." />
+<meta property="og:title" content="DIECI PIZZA — دايسي بيتزا | Wood-Fired Pizza, Abu Dhabi" />
+<meta property="og:description" content="Wood-fired Neapolitan pizza on Al Falah Street, Al Zaab, Abu Dhabi. Order on WhatsApp." />
+<meta property="og:type" content="restaurant" />
+<meta property="og:image" content="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1200&auto=format&fit=crop" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "Dieci Pizza",
+  "alternateName": "دايسي بيتزا",
+  "servesCuisine": "Pizza, Italian",
+  "telephone": "+971567024000",
+  "email": "diecimapizza@gmail.com",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Al Falah Street, Al Zaab",
+    "addressLocality": "Abu Dhabi",
+    "addressCountry": "AE"
+  },
+  "sameAs": [
+    "https://www.instagram.com/dieci_pizza2",
+    "https://www.facebook.com/profile.php?id=100088441704100"
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@300;400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;1,400;1,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>" />
+</head>
+<body>
+
+<!-- ══════════════ PRELOADER ══════════════ -->
+<div class="preloader" id="preloader">
+  <div class="preloader__inner">
+    <div class="preloader__logo">
+      <span class="preloader__letter">D</span><span class="preloader__letter">I</span><span class="preloader__letter">E</span><span class="preloader__letter">C</span><span class="preloader__letter">I</span>
+    </div>
+    <div class="preloader__ar">دايسي بيتزا</div>
+    <div class="preloader__count"><span id="loaderCount">0</span></div>
+    <div class="preloader__bar"><div class="preloader__bar-fill" id="loaderBar"></div></div>
+  </div>
+  <div class="preloader__curtain preloader__curtain--1"></div>
+  <div class="preloader__curtain preloader__curtain--2"></div>
+</div>
+
+<!-- ══════════════ CURSOR ══════════════ -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"><span class="cursor-follower__label" id="cursorLabel"></span></div>
+
+<!-- ══════════════ SCROLL PROGRESS ══════════════ -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ══════════════ NAV ══════════════ -->
+<header class="nav" id="nav">
+  <a href="#hero" class="nav__logo" data-cursor="pointer">
+    DIECI<span class="nav__logo-dot">.</span>
+  </a>
+  <nav class="nav__links">
+    <a href="#about" class="nav__link" data-cursor="pointer"><span>La Storia</span></a>
+    <a href="#menu" class="nav__link" data-cursor="pointer"><span>Il Menu</span></a>
+    <a href="#craft" class="nav__link" data-cursor="pointer"><span>The Craft</span></a>
+    <a href="#visit" class="nav__link" data-cursor="pointer"><span>Visit Us</span></a>
+  </nav>
+  <a href="https://wa.me/971567024000?text=Hi%20Dieci%20Pizza!%20I'd%20like%20to%20place%20an%20order." target="_blank" rel="noopener" class="nav__cta magnetic" data-cursor="pointer">
+    <span class="nav__cta-text">Order Now</span>
+    <span class="nav__cta-text nav__cta-text--hover">اطلب الآن</span>
+  </a>
+</header>
+
+<main>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero" id="hero">
+  <div class="hero__bg-ten" aria-hidden="true">10</div>
+
+  <div class="hero__pizza-wrap" id="pizzaWrap">
+    <div class="hero__pizza-ring" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <defs><path id="circlePath" d="M 200,200 m -175,0 a 175,175 0 1,1 350,0 a 175,175 0 1,1 -350,0"/></defs>
+        <text><textPath href="#circlePath">WOOD FIRED • 450°C • 90 SECONDS • NAPOLETANA VERA • ABU DHABI • WOOD FIRED • 450°C • 90 SECONDS • NAPOLETANA VERA •</textPath></text>
+      </svg>
+    </div>
+    <div class="hero__pizza" id="heroPizza">
+      <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1200&auto=format&fit=crop" alt="Wood-fired pizza" onerror="this.style.display='none'" />
+    </div>
+  </div>
+
+  <div class="hero__titles">
+    <h1 class="hero__title">
+      <span class="hero__line"><span class="hero__line-inner" data-hero-line>WOOD</span></span>
+      <span class="hero__line hero__line--outline"><span class="hero__line-inner" data-hero-line>FIRED</span></span>
+      <span class="hero__line"><span class="hero__line-inner" data-hero-line>PERFECTION<em class="hero__dot">.</em></span></span>
+    </h1>
+  </div>
+
+  <div class="hero__meta">
+    <p class="hero__meta-item" data-hero-fade>Neapolitan pizza,<br/>the way Napoli intended.</p>
+    <p class="hero__meta-item hero__meta-item--ar" data-hero-fade dir="rtl">بيتزا نابولية أصلية<br/>من قلب أبوظبي</p>
+    <p class="hero__meta-item" data-hero-fade>Al Falah St, Al Zaab<br/>Abu Dhabi, UAE</p>
+  </div>
+
+  <!-- floating ingredients -->
+  <div class="hero__float hero__float--basil" data-float data-depth="3" aria-hidden="true">
+    <svg viewBox="0 0 60 60"><path d="M30 5 C45 15 50 35 30 55 C10 35 15 15 30 5Z" fill="var(--basil)"/><path d="M30 8 L30 52" stroke="#2c5738" stroke-width="1.5"/></svg>
+  </div>
+  <div class="hero__float hero__float--tomato" data-float data-depth="5" aria-hidden="true">
+    <svg viewBox="0 0 60 60"><circle cx="30" cy="34" r="22" fill="var(--tomato)"/><path d="M30 12 C26 6 22 6 20 8 C26 10 27 12 30 12 C33 12 34 10 40 8 C38 6 34 6 30 12Z" fill="var(--basil)"/></svg>
+  </div>
+  <div class="hero__float hero__float--cheese" data-float data-depth="2" aria-hidden="true">
+    <svg viewBox="0 0 60 60"><path d="M5 40 L55 20 L55 45 L5 45Z" fill="var(--gold)"/><circle cx="20" cy="40" r="3" fill="#d18f2f"/><circle cx="38" cy="35" r="2.5" fill="#d18f2f"/><circle cx="47" cy="40" r="2" fill="#d18f2f"/></svg>
+  </div>
+  <div class="hero__float hero__float--flame" data-float data-depth="4" aria-hidden="true">
+    <svg viewBox="0 0 60 60"><path d="M30 5 C38 18 48 24 44 40 C41 52 19 52 16 40 C12 24 22 18 30 5Z" fill="var(--tomato)"/><path d="M30 22 C34 30 39 33 37 42 C35 49 25 49 23 42 C21 33 26 30 30 22Z" fill="var(--gold)"/></svg>
+  </div>
+
+  <div class="hero__scroll-hint" data-hero-fade>
+    <span class="hero__scroll-text">Scroll for a slice</span>
+    <span class="hero__scroll-line"></span>
+  </div>
+</section>
+
+<!-- ══════════════ MARQUEE 1 ══════════════ -->
+<div class="marquee marquee--red" data-marquee-skew>
+  <div class="marquee__track" data-marquee-track>
+    <span class="marquee__item">Margherita D.O.P</span><span class="marquee__star">✦</span>
+    <span class="marquee__item marquee__item--ar">دايسي بيتزا</span><span class="marquee__star">✦</span>
+    <span class="marquee__item">Forno a Legna</span><span class="marquee__star">✦</span>
+    <span class="marquee__item">Est. Abu Dhabi</span><span class="marquee__star">✦</span>
+    <span class="marquee__item">Margherita D.O.P</span><span class="marquee__star">✦</span>
+    <span class="marquee__item marquee__item--ar">دايسي بيتزا</span><span class="marquee__star">✦</span>
+    <span class="marquee__item">Forno a Legna</span><span class="marquee__star">✦</span>
+    <span class="marquee__item">Est. Abu Dhabi</span><span class="marquee__star">✦</span>
+  </div>
+</div>
+
+<!-- ══════════════ ABOUT ══════════════ -->
+<section class="about" id="about">
+  <div class="about__label" data-reveal>La Storia — <span dir="rtl">قصتنا</span></div>
+  <h2 class="about__heading" data-split>
+    DIECI <span class="about__heading-italic">/diˈɛːtʃi/</span> is Italian for ten. Ten ingredients. Ninety seconds in the fire. One obsession — the perfect pizza, served in the heart of Abu Dhabi.
+  </h2>
+  <div class="about__cols">
+    <p class="about__col" data-reveal>Our dough rests for 48 hours. Our tomatoes come from the slopes of Vesuvio. Our fire never sleeps. Everything else is just details.</p>
+    <p class="about__col about__col--ar" data-reveal dir="rtl">عجينتنا ترتاح ٤٨ ساعة، وطماطمنا من سفوح فيزوف، ونارنا لا تنام أبداً. كل ما عدا ذلك مجرّد تفاصيل.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat" data-reveal>
+      <div class="stat__num"><span data-counter="10">0</span></div>
+      <div class="stat__label">Ingredients, never more</div>
+    </div>
+    <div class="stat" data-reveal>
+      <div class="stat__num"><span data-counter="450">0</span>°</div>
+      <div class="stat__label">Celsius in the wood oven</div>
+    </div>
+    <div class="stat" data-reveal>
+      <div class="stat__num"><span data-counter="90">0</span>s</div>
+      <div class="stat__label">From fire to your table</div>
+    </div>
+    <div class="stat" data-reveal>
+      <div class="stat__num"><span data-counter="48">0</span>h</div>
+      <div class="stat__label">Slow-fermented dough</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ MENU (horizontal scroll) ══════════════ -->
+<section class="menu" id="menu">
+  <div class="menu__pin" id="menuPin">
+    <div class="menu__header">
+      <h2 class="menu__title">IL&nbsp;MENU</h2>
+      <span class="menu__title-ar" dir="rtl">قائمة الطعام</span>
+    </div>
+    <div class="menu__track" id="menuTrack">
+
+      <article class="dish" data-cursor-label="Delizioso">
+        <div class="dish__num">01</div>
+        <figure class="dish__img"><img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?q=80&w=900&auto=format&fit=crop" alt="Margherita D.O.P" loading="lazy" /></figure>
+        <div class="dish__info">
+          <h3 class="dish__name">Margherita D.O.P</h3>
+          <p class="dish__desc">San Marzano, fior di latte, basil, Vesuvian olive oil</p>
+          <div class="dish__row">
+            <span class="dish__price">AED 42</span>
+            <a class="dish__wa" href="https://wa.me/971567024000?text=Hi%20Dieci%20Pizza!%20I'd%20like%20to%20order%20the%20Margherita%20D.O.P%20(AED%2042)." target="_blank" rel="noopener" data-cursor="pointer">Order ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="dish" data-cursor-label="Piccante!">
+        <div class="dish__num">02</div>
+        <figure class="dish__img"><img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?q=80&w=900&auto=format&fit=crop" alt="Diavola" loading="lazy" /></figure>
+        <div class="dish__info">
+          <h3 class="dish__name">Diavola</h3>
+          <p class="dish__desc">Spicy salami, chili honey, smoked scamorza</p>
+          <div class="dish__row">
+            <span class="dish__price">AED 55</span>
+            <a class="dish__wa" href="https://wa.me/971567024000?text=Hi%20Dieci%20Pizza!%20I'd%20like%20to%20order%20the%20Diavola%20(AED%2055)." target="_blank" rel="noopener" data-cursor="pointer">Order ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="dish" data-cursor-label="Cremosa">
+        <div class="dish__num">03</div>
+        <figure class="dish__img"><img src="https://images.unsplash.com/photo-1595854341625-f33ee10dbf94?q=80&w=900&auto=format&fit=crop" alt="Burrata e Crudo" loading="lazy" /></figure>
+        <div class="dish__info">
+          <h3 class="dish__name">Burrata e Crudo</h3>
+          <p class="dish__desc">Creamy burrata, 24-month prosciutto, rocket</p>
+          <div class="dish__row">
+            <span class="dish__price">AED 68</span>
+            <a class="dish__wa" href="https://wa.me/971567024000?text=Hi%20Dieci%20Pizza!%20I'd%20like%20to%20order%20the%20Burrata%20e%20Crudo%20(AED%2068)." target="_blank" rel="noopener" data-cursor="pointer">Order ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="dish" data-cursor-label="Lussuosa">
+        <div class="dish__num">04</div>
+        <figure class="dish__img"><img src="https://images.unsplash.com/photo-1662805524260-e357ebe326b5?q=80&w=900&auto=format&fit=crop" alt="Tartufo Nero" loading="lazy" /></figure>
+        <div class="dish__info">
+          <h3 class="dish__name">Tartufo Nero</h3>
+          <p class="dish__desc">Black truffle cream, mushrooms, parmigiano 36 mesi</p>
+          <div class="dish__row">
+            <span class="dish__price">AED 75</span>
+            <a class="dish__wa" href="https://wa.me/971567024000?text=Hi%20Dieci%20Pizza!%20I'd%20like%20to%20order%20the%20Tartufo%20Nero%20(AED%2075)." target="_blank" rel="noopener" data-cursor="pointer">Order ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="dish" data-cursor-label="Formaggio ×4">
+        <div class="dish__num">05</div>
+        <figure class="dish__img"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=900&auto=format&fit=crop" alt="Quattro Formaggi" loading="lazy" /></figure>
+        <div class="dish__info">
+          <h3 class="dish__name">Quattro Formaggi</h3>
+          <p class="dish__desc">Gorgonzola, taleggio, fior di latte, pecorino</p>
+          <div class="dish__row">
+            <span class="dish__price">AED 58</span>
+            <a class="dish__wa" href="https://wa.me/971567024000?text=Hi%20Dieci%20Pizza!%20I'd%20like%20to%20order%20the%20Quattro%20Formaggi%20(AED%2058)." target="_blank" rel="noopener" data-cursor="pointer">Order ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="dish dish--special" data-cursor-label="★★★">
+        <div class="dish__num">10</div>
+        <figure class="dish__img"><img src="https://images.unsplash.com/photo-1590947132387-155cc02f3212?q=80&w=900&auto=format&fit=crop" alt="La Dieci" loading="lazy" /></figure>
+        <div class="dish__info">
+          <h3 class="dish__name">La Dieci <span dir="rtl">— دايسي</span></h3>
+          <p class="dish__desc">The signature. Ten ingredients. Ask nothing. Trust everything.</p>
+          <div class="dish__row">
+            <span class="dish__price">AED 72</span>
+            <a class="dish__wa" href="https://wa.me/971567024000?text=Hi%20Dieci%20Pizza!%20I'd%20like%20to%20order%20La%20Dieci%20(AED%2072)." target="_blank" rel="noopener" data-cursor="pointer">Order ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <div class="menu__end">
+        <p class="menu__end-text">+ antipasti, dolci &amp; more<br/>in the house menu</p>
+        <a href="#visit" class="menu__end-btn magnetic" data-cursor="pointer">See full menu ↗</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CRAFT ══════════════ -->
+<section class="craft" id="craft">
+  <div class="craft__row">
+    <figure class="craft__img" data-parallax-img>
+      <img src="https://images.unsplash.com/photo-1615227233267-193d25d405f7?q=80&w=1200&auto=format&fit=crop" alt="Fresh dough resting on a flour-dusted counter" loading="lazy" />
+    </figure>
+    <div class="craft__text">
+      <span class="craft__num" data-reveal>N°01</span>
+      <h3 class="craft__title" data-split>The dough is a living thing</h3>
+      <p class="craft__desc" data-reveal>Caputo flour, water, sea salt, a whisper of yeast. Then we wait — 48 hours of slow fermentation until the dough is light as air and full of character.</p>
+    </div>
+  </div>
+
+  <div class="craft__row craft__row--reverse">
+    <figure class="craft__img" data-parallax-img>
+      <img src="https://images.unsplash.com/photo-1561350111-7daa4f284bc6?q=80&w=1200&auto=format&fit=crop" alt="Pizza beside open flames in the wood oven" loading="lazy" />
+    </figure>
+    <div class="craft__text">
+      <span class="craft__num" data-reveal>N°02</span>
+      <h3 class="craft__title" data-split>Ninety seconds of fire</h3>
+      <p class="craft__desc" data-reveal>Our wood oven burns at 450°C. The pizza goes in, the leopard spots bloom on the cornicione, and ninety seconds later — perfection. There are no shortcuts, only fire.</p>
+    </div>
+  </div>
+
+  <div class="craft__row">
+    <figure class="craft__img" data-parallax-img>
+      <img src="https://images.unsplash.com/photo-1585238342024-78d387f4a707?q=80&w=1200&auto=format&fit=crop" alt="Fresh pizza slice pull" loading="lazy" />
+    </figure>
+    <div class="craft__text">
+      <span class="craft__num" data-reveal>N°03</span>
+      <h3 class="craft__title" data-split>Served without ceremony</h3>
+      <p class="craft__desc" data-reveal>No cutlery required. Fold it alla napoletana, let the olive oil run down your wrist, and understand why we only ever needed ten ingredients.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ QUOTE ══════════════ -->
+<section class="quote">
+  <div class="quote__mark" aria-hidden="true">“</div>
+  <blockquote class="quote__text" data-split>The best pizza in Abu Dhabi. I dream about the crust.</blockquote>
+  <cite class="quote__cite" data-reveal>— every single regular, basically</cite>
+</section>
+
+<!-- ══════════════ MARQUEE 2 ══════════════ -->
+<div class="marquee marquee--cream" data-marquee-skew data-marquee-reverse>
+  <div class="marquee__track" data-marquee-track>
+    <span class="marquee__item">اطلب الآن</span><span class="marquee__star">🍕</span>
+    <span class="marquee__item">Order Now</span><span class="marquee__star">🍕</span>
+    <span class="marquee__item">Al Zaab · Abu Dhabi</span><span class="marquee__star">🍕</span>
+    <span class="marquee__item">اطلب الآن</span><span class="marquee__star">🍕</span>
+    <span class="marquee__item">Order Now</span><span class="marquee__star">🍕</span>
+    <span class="marquee__item">Al Zaab · Abu Dhabi</span><span class="marquee__star">🍕</span>
+  </div>
+</div>
+
+<!-- ══════════════ VISIT ══════════════ -->
+<section class="visit" id="visit">
+  <div class="visit__grid">
+    <div class="visit__block">
+      <h2 class="visit__heading" data-split>Come hungry.<br/>Leave devoted.</h2>
+      <p class="visit__sub" data-reveal dir="rtl">تعال جائعاً، وغادر عاشقاً</p>
+    </div>
+    <div class="visit__block visit__details">
+      <div class="visit__item" data-reveal>
+        <span class="visit__item-label">Order &amp; call — <span dir="rtl">اطلب الآن</span></span>
+        <span class="visit__item-value">
+          <a class="visit__item-link visit__item-link--wa" href="https://wa.me/971567024000?text=Hi%20Dieci%20Pizza!%20I'd%20like%20to%20place%20an%20order." target="_blank" rel="noopener" data-cursor="pointer">WhatsApp +971 56 702 4000 ↗</a><br/>
+          <a class="visit__item-link" href="tel:+971567024000" data-cursor="pointer">Call +971 56 702 4000</a>
+        </span>
+      </div>
+      <div class="visit__item" data-reveal>
+        <span class="visit__item-label">Find us</span>
+        <span class="visit__item-value">Al Falah Street, Al Zaab<br/>Abu Dhabi, United Arab Emirates<br/>
+          <a class="visit__item-link" href="https://maps.google.com/?q=Dieci+Pizza,+Al+Falah+Street,+Al+Zaab,+Abu+Dhabi" target="_blank" rel="noopener" data-cursor="pointer">Google Maps — Get directions ↗</a>
+        </span>
+      </div>
+      <div class="visit__item" data-reveal>
+        <span class="visit__item-label">Write us</span>
+        <a class="visit__item-value visit__item-link" href="mailto:diecimapizza@gmail.com" data-cursor="pointer">diecimapizza@gmail.com</a>
+      </div>
+      <div class="visit__item" data-reveal>
+        <span class="visit__item-label">Follow us</span>
+        <span class="visit__item-value">
+          <a href="https://www.instagram.com/dieci_pizza2" target="_blank" rel="noopener" class="visit__item-link" data-cursor="pointer">Instagram ↗</a><br/>
+          <a href="https://www.facebook.com/profile.php?id=100088441704100" target="_blank" rel="noopener" class="visit__item-link" data-cursor="pointer">Facebook ↗</a>
+        </span>
+      </div>
+      <div class="visit__item" data-reveal>
+        <span class="visit__item-label">Open daily</span>
+        <span class="visit__item-value">12:00 — 24:00</span>
+      </div>
+    </div>
+  </div>
+
+  <a href="https://wa.me/971567024000?text=Hi%20Dieci%20Pizza!%20I'd%20like%20to%20place%20an%20order." target="_blank" rel="noopener" class="visit__cta magnetic" data-cursor="pointer" id="orderBtn">
+    <span class="visit__cta-ring"></span>
+    <span class="visit__cta-text">ORDER<br/>NOW<span class="visit__cta-sub">on WhatsApp</span></span>
+  </a>
+</section>
+
+</main>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer class="footer">
+  <div class="footer__giant" aria-hidden="true">
+    <span class="footer__giant-line" data-footer-line>DIECI</span>
+    <span class="footer__giant-line footer__giant-line--ar" data-footer-line>دايسي بيتزا</span>
+  </div>
+  <div class="footer__bottom">
+    <span>© 2026 Dieci Pizza · Abu Dhabi · <a href="https://wa.me/971567024000" target="_blank" rel="noopener" data-cursor="pointer">+971 56 702 4000</a></span>
+    <span class="footer__made">Fatto a mano, con amore 🍕</span>
+    <a href="#hero" class="footer__top" data-cursor="pointer">Back to top ↑</a>
+  </div>
+</footer>
+
+<!-- floating WhatsApp -->
+<a href="https://wa.me/971567024000?text=Hi%20Dieci%20Pizza!%20I'd%20like%20to%20place%20an%20order." target="_blank" rel="noopener" class="wa-float" id="waFloat" data-cursor="pointer" aria-label="Order on WhatsApp">
+  <span class="wa-float__pulse"></span>
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7L4 29l7.3-2.3c1.5.8 3.1 1.2 4.7 1.2 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.8c-1.5 0-3-.4-4.3-1.2l-.3-.2-4.3 1.4 1.4-4.1-.2-.3c-1.3-1.6-2-3.6-2-5.6 0-5.4 4.4-9.8 9.8-9.8s9.8 4.4 9.8 9.8-4.5 10-9.9 10zm5.4-7.4c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4z"/></svg>
+</a>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
