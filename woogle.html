@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Woogle — Reimagining productivity</title>
+<style>
+  :root{
+    --blue:#4285F4; --red:#EA4335; --yellow:#FBBC05; --green:#34A853;
+    --text:#202124; --muted:#5f6368; --line:#dadce0; --bg:#fff; --soft:#f8f9fa; --hover:#f1f3f4;
+    --shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);
+    --shadow2:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);
+    --font:'Google Sans','Product Sans',Roboto,'Segoe UI',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font);color:var(--text);background:var(--bg);font-size:14px;line-height:1.5}
+  button{font-family:var(--font);cursor:pointer;color:var(--text)}
+  input,textarea,select{font-family:var(--font);font-size:14px;color:var(--text)}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+  .view{display:none;min-height:100vh}
+  .view.active{display:block}
+  .hidden{display:none !important}
+
+  /* ---------- shared material bits ---------- */
+  .btn{background:var(--blue);color:#fff;border:none;border-radius:24px;padding:10px 24px;font-size:14px;font-weight:500;transition:box-shadow .15s}
+  .btn:hover{box-shadow:var(--shadow)}
+  .btn.green{background:var(--green)}
+  .btn-outline{background:#fff;color:var(--blue);border:1px solid var(--line);border-radius:24px;padding:10px 24px;font-size:14px;font-weight:500}
+  .btn-outline:hover{background:#f6f9fe}
+  .iconbtn{background:none;border:none;border-radius:50%;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-size:17px;flex-shrink:0}
+  .iconbtn:hover{background:rgba(60,64,67,.08)}
+  .iconbtn.speaking{background:#e8f0fe;animation:speakpulse 1s ease-in-out infinite alternate}
+  @keyframes speakpulse{from{box-shadow:0 0 0 0 rgba(66,133,244,.5)}to{box-shadow:0 0 0 8px rgba(66,133,244,0)}}
+  .gbar{display:flex;align-items:center;gap:4px;height:64px;padding:8px 12px;background:#fff;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line)}
+  .gbar .brand{display:flex;align-items:center;gap:8px;font-size:22px;color:var(--muted);text-decoration:none;white-space:nowrap;flex-shrink:0;padding-right:12px}
+  .gbar .brand svg.picon{width:36px;height:36px;flex-shrink:0}
+  .gbar .brand .pname b{font-weight:400;color:#5f6368}
+  .gsearch{flex:1;max-width:720px;display:flex;align-items:center;background:#f1f3f4;border-radius:8px;height:46px;padding:0 8px;margin:0 16px;min-width:0}
+  .gsearch button{background:none;border:none;color:var(--muted);width:40px;height:40px;border-radius:50%;flex-shrink:0}
+  .gsearch button:hover{background:rgba(60,64,67,.08)}
+  .gsearch input{flex:1;border:none;background:none;font-size:15px;min-width:0}
+  .gsearch input:focus{outline:none}
+  .gbar .spacer{flex:1}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:500;flex-shrink:0;margin:0 6px}
+  .toast{position:fixed;left:24px;bottom:24px;background:#323232;color:#fff;padding:14px 20px;border-radius:6px;box-shadow:var(--shadow2);font-size:14px;max-width:min(420px,calc(100vw - 48px));z-index:2000;opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .toast .ok{color:#81c995;font-weight:700;margin-right:6px}
+  .modal-back{position:fixed;inset:0;background:rgba(32,33,36,.5);display:none;align-items:center;justify-content:center;z-index:900;padding:16px}
+  .modal-back.show{display:flex}
+  .modal{background:#fff;border-radius:12px;box-shadow:var(--shadow2);padding:24px;width:100%;max-width:440px}
+  .modal h2{font-size:18px;font-weight:500;margin-bottom:16px}
+  .field{width:100%;border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:15px}
+  .field:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 1px var(--blue)}
+  .chip{display:inline-block;border:none;border-radius:8px;padding:7px 13px;font-size:14px;font-weight:500;color:var(--text);background:#f1f3f4;margin:0 6px 6px 0;white-space:nowrap}
+  .chip:hover{background:#e5e7ea}
+  .chip.on{background:#202124;color:#fff}
+  .progress-track{height:4px;background:#e8eaed;border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;background:var(--blue);width:0%;border-radius:2px;transition:width .3s ease}
+  .sidebar{width:256px;flex-shrink:0;padding:8px 12px 8px 8px;overflow-y:auto}
+  .sidebar .navitem{display:flex;align-items:center;gap:16px;width:100%;border:none;background:none;border-radius:0 24px 24px 0;padding:8px 12px 8px 24px;font-size:14px;color:var(--text);text-align:left}
+  .sidebar .navitem:hover{background:var(--hover)}
+  .sidebar .navitem.on{background:#d3e3fd;font-weight:700}
+  .sidebar .navitem .cnt{margin-left:auto;font-size:12px;font-weight:700}
+  .applayout{display:flex;min-height:calc(100vh - 65px)}
+  .applayout .main{flex:1;min-width:0}
+  @media (max-width:860px){.sidebar{display:none}}
+  .alertbar{display:flex;align-items:center;gap:12px;background:#fef7e0;border:1px solid #fbbc05;border-radius:8px;padding:12px 16px;margin:12px 0;font-size:14px}
+
+  /* ---------- pitch page ---------- */
+  .pitch-nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;padding:16px 24px;position:sticky;top:0;background:rgba(255,255,255,.97);z-index:50}
+  .pitch-nav svg{height:28px;width:auto;flex-shrink:0}
+  .pitch-nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500}
+  .pitch-nav a:hover{color:var(--text)}
+  .pitch-nav .spacer{flex:1}
+  .hero{text-align:center;padding:88px 24px 64px;max-width:860px;margin:0 auto}
+  .hero svg{height:72px;width:auto;margin-bottom:32px}
+  .hero h1{font-size:clamp(32px,6vw,56px);font-weight:500;letter-spacing:-1px;line-height:1.15;margin-bottom:20px}
+  .hero p{font-size:clamp(16px,2.4vw,20px);color:var(--muted);max-width:640px;margin:0 auto 36px}
+  .hero .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .hero .btn{padding:14px 32px;font-size:16px}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;max-width:960px;margin:0 auto;padding:48px 24px}
+  .metric{text-align:center;padding:24px 12px;border-radius:12px;background:var(--soft)}
+  .metric .num{font-size:clamp(28px,4vw,40px);font-weight:500;color:var(--blue)}
+  .metric:nth-child(2) .num{color:var(--red)}
+  .metric:nth-child(3) .num{color:var(--yellow)}
+  .metric:nth-child(4) .num{color:var(--green)}
+  .metric .label{color:var(--muted);font-size:14px;margin-top:6px}
+  .pitch-section{max-width:960px;margin:0 auto;padding:64px 24px;text-align:center}
+  .pitch-section h2{font-size:clamp(24px,4vw,36px);font-weight:500;margin-bottom:16px}
+  .pitch-section .sub{color:var(--muted);font-size:17px;max-width:640px;margin:0 auto 40px}
+  .product-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;text-align:left}
+  .product-card{border:1px solid var(--line);border-radius:12px;padding:24px;transition:box-shadow .15s}
+  .product-card:hover{box-shadow:var(--shadow)}
+  .product-card h3{font-size:17px;font-weight:500;margin:12px 0 6px}
+  .product-card p{color:var(--muted);font-size:14px}
+  .quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;text-align:left}
+  .quote{background:var(--soft);border-radius:12px;padding:28px}
+  .quote p{font-size:16px;margin-bottom:16px}
+  .quote .who{color:var(--muted);font-size:14px}
+  .investors{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 40px;align-items:center;filter:grayscale(1);opacity:.75}
+  .investors span{font-size:20px;font-weight:700;color:#70757a;letter-spacing:-.5px}
+  .investors span i{font-style:normal;font-weight:300}
+  .pitch-footer{border-top:1px solid var(--line);padding:32px 24px;text-align:center;color:var(--muted);font-size:13px}
+  .cookie{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow2);padding:20px 24px;width:min(560px,calc(100vw - 32px));z-index:1500}
+  .cookie h3{font-size:16px;font-weight:500;margin-bottom:8px}
+  .cookie p{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .cookie .row{display:flex;gap:10px;flex-wrap:wrap}
+
+  /* ---------- home / app grid ---------- */
+  .home-hero{text-align:center;padding:64px 24px 8px}
+  .home-hero svg{height:56px;width:auto}
+  .home-hero p{color:var(--muted);margin-top:8px}
+  .app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:820px;margin:32px auto 64px;padding:0 24px}
+  .app-tile{border:none;background:#fff;border-radius:16px;padding:22px 8px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;transition:background .15s, box-shadow .15s}
+  .app-tile:hover{background:var(--soft);box-shadow:var(--shadow)}
+  .app-tile svg{width:44px;height:44px}
+  .app-tile .name{font-size:15px;font-weight:500}
+  .app-tile .tag{font-size:12px;color:var(--muted)}
+
+  /* ---------- gemtoni ---------- */
+  .gem-wrap{max-width:760px;margin:0 auto;padding:24px 16px 170px}
+  .gem-hello{font-size:clamp(32px,5vw,52px);font-weight:500;background:linear-gradient(90deg,#4285F4,#9B72CB,#D96570);-webkit-background-clip:text;background-clip:text;color:transparent;margin:48px 0 8px}
+  .gem-hello2{font-size:clamp(20px,3vw,30px);color:#c4c7c5;font-weight:500;margin-bottom:40px}
+  .gem-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+  .gem-card{background:var(--soft);border:none;border-radius:12px;padding:16px;min-height:120px;text-align:left;font-size:14px;color:var(--text);display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+  .gem-card:hover{background:var(--hover)}
+  .gem-card .ic{align-self:flex-end;width:32px;height:32px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+  .gem-msg{display:flex;gap:14px;margin-bottom:26px;align-items:flex-start}
+  .gem-msg .who{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:500;color:#fff}
+  .gem-msg.user .who{background:#7b8ab8}
+  .gem-msg.bot .who{background:conic-gradient(from 40deg,var(--blue),var(--red),var(--yellow),var(--green),var(--blue))}
+  .gem-msg .body{padding-top:5px;white-space:pre-wrap;max-width:100%;overflow-wrap:break-word;font-size:15px}
+  .bleeped{background:#202124;color:#202124;border-radius:3px;letter-spacing:-1px;user-select:none}
+  .gem-status{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+  .gem-spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;flex-shrink:0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .gem-inputbar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 16px 10px;z-index:60}
+  .gem-inputbar form{display:flex;justify-content:center;gap:10px;max-width:760px;margin:0 auto}
+  .gem-inputbar input{flex:1;border:none;background:#f0f4f9;border-radius:28px;padding:16px 22px;font-size:15px}
+  .gem-inputbar input:focus{outline:none;box-shadow:0 0 0 2px var(--blue)}
+  .gem-send{background:none;border:none;color:var(--blue);border-radius:50%;width:52px;height:52px;font-size:20px;flex-shrink:0}
+  .gem-send:hover{background:var(--hover)}
+  .gem-send:disabled{color:#dadce0}
+  .gem-disclaimer{text-align:center;font-size:11px;color:var(--muted);padding:8px 16px 6px;max-width:760px;margin:0 auto}
+  .gem-meter{font-size:12px;color:var(--muted);margin-top:6px}
+
+  /* ---------- docs ---------- */
+  .docs-top{display:flex;align-items:center;gap:4px;padding:8px 16px 0;background:#fff}
+  .docs-top svg.picon{width:28px;height:36px;margin-right:8px;flex-shrink:0}
+  .docs-titlebox{min-width:0}
+  .docs-title{border:none;font-size:18px;padding:2px 6px;border-radius:4px;width:200px;max-width:40vw}
+  .docs-title:hover{outline:1px solid var(--line)}
+  .docs-menus{display:flex;gap:2px;padding:0 2px;font-size:14px;color:var(--text);flex-wrap:wrap}
+  .docs-menus button{background:none;border:none;padding:2px 7px;border-radius:4px;font-size:14px}
+  .docs-menus button:hover{background:var(--hover)}
+  .docs-status{font-size:13px;color:var(--muted);white-space:nowrap;padding:0 8px}
+  .docs-toolbar{display:flex;align-items:center;gap:1px;margin:6px 16px;padding:4px 10px;background:#edf2fa;border-radius:24px;overflow-x:auto}
+  .docs-toolbar .tb{background:none;border:none;border-radius:4px;min-width:30px;height:30px;font-size:13px;color:#444746;flex-shrink:0;padding:0 6px}
+  .docs-toolbar .tb:hover{background:rgba(60,64,67,.08)}
+  .docs-toolbar .sep{width:1px;height:20px;background:#c7c7c7;margin:0 5px;flex-shrink:0}
+  .docs-ruler{height:18px;margin:0 auto;max-width:850px;background:repeating-linear-gradient(90deg,#c7c7c7 0 1px,transparent 1px 50px);border-bottom:1px solid var(--line);opacity:.6}
+  .docs-pagewrap{background:#f8f9fa;min-height:calc(100vh - 160px);padding:20px 12px;display:flex;justify-content:center}
+  .docs-page{background:#fff;box-shadow:0 1px 3px 1px rgba(60,64,67,.15);width:100%;max-width:850px;min-height:75vh;border:1px solid #e0e0e0}
+  .docs-page textarea{width:100%;height:75vh;border:none;resize:none;padding:68px 76px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6}
+  .docs-page textarea:focus{outline:none}
+  @media (max-width:600px){.docs-page textarea{padding:32px 24px}.docs-menus{display:none}}
+
+  /* ---------- tube ---------- */
+  .tube-logo{display:flex;align-items:center;gap:5px;font-size:19px;font-weight:700;letter-spacing:-1px;text-decoration:none;color:var(--text);flex-shrink:0}
+  .tube-body{display:flex}
+  .tube-rail{width:72px;flex-shrink:0;padding-top:8px}
+  .tube-rail .ritem{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;border:none;background:none;padding:14px 0;font-size:10px;color:var(--text);border-radius:10px}
+  .tube-rail .ritem:hover{background:var(--hover)}
+  .tube-rail .ritem span:first-child{font-size:19px}
+  @media (max-width:700px){.tube-rail{display:none}}
+  .tube-main{flex:1;min-width:0;position:relative}
+  .tube-chips{display:flex;gap:0 4px;padding:12px 16px 4px;overflow-x:auto;position:sticky;top:64px;background:#fff;z-index:5}
+  .tube-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 14px;padding:16px;position:relative}
+  .tube-card{background:none;border:none;text-align:left;transition:transform .16s cubic-bezier(.2,.9,.3,1.2);will-change:transform;padding:0}
+  .tube-thumb{width:100%;aspect-ratio:16/9;border-radius:10px;display:block}
+  .tube-info{display:flex;gap:10px;padding:10px 2px}
+  .tube-ch{width:34px;height:34px;border-radius:50%;flex-shrink:0}
+  .tube-t{font-weight:500;font-size:14px;line-height:1.35}
+  .tube-m{color:var(--muted);font-size:13px;margin-top:3px}
+  .tube-ad{position:absolute;inset:0;background:#000;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;min-height:70vh}
+  .tube-ad.show{display:flex}
+  .tube-ad .adtag{background:#ffd600;color:#000;font-size:12px;font-weight:700;padding:2px 6px;border-radius:3px;margin-bottom:18px}
+  .tube-ad h2{font-size:clamp(22px,4vw,36px);font-weight:500;margin-bottom:10px}
+  .tube-ad p{color:#aaa;max-width:440px;margin-bottom:30px}
+  .tube-skip{position:absolute;right:24px;bottom:32px;background:rgba(40,40,40,.9);color:#fff;border:1px solid #666;padding:12px 20px;font-size:15px;transition:transform .15s}
+  .tube-skip:disabled{color:#999;cursor:default}
+
+  /* ---------- drive ---------- */
+  .drive-new{display:flex;align-items:center;gap:12px;background:#fff;border:none;border-radius:16px;box-shadow:var(--shadow);padding:0 24px 0 16px;height:56px;font-size:14px;font-weight:500;margin:8px 0 16px}
+  .drive-new:hover{box-shadow:var(--shadow2);background:#fafafb}
+  .drive-storage-side{padding:16px 12px 8px 24px;font-size:13px;color:var(--muted)}
+  .drive-main{padding:8px 24px}
+  .drive-main h2{font-size:24px;font-weight:400;margin:8px 0 16px}
+  .drive-empty{text-align:center;padding:64px 20px;color:var(--muted)}
+  .drive-empty svg{width:120px;height:120px;margin-bottom:16px}
+  .drive-empty h3{font-weight:500;color:var(--text);margin-bottom:6px}
+  .upload-modal{max-width:380px}
+  .upload-file{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:14px}
+  .upload-pct{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+  .upload-speed{font-size:12px;color:var(--muted);margin-top:10px}
+
+  /* ---------- maps ---------- */
+  .maps-stage{position:relative;height:calc(100vh - 65px);overflow:hidden}
+  .maps-stage > svg{position:absolute;inset:0;width:100%;height:100%}
+  .maps-panel{position:absolute;top:12px;left:12px;width:392px;max-width:calc(100vw - 24px);max-height:calc(100% - 24px);overflow-y:auto;background:#fff;border-radius:12px;box-shadow:var(--shadow2);padding:16px;z-index:1100}
+  .maps-modes{display:flex;gap:4px;margin-bottom:12px}
+  .maps-modes button{flex:1;background:none;border:none;border-radius:20px;padding:8px 0;font-size:16px;color:var(--muted)}
+  .maps-modes button.on{background:#e8f0fe;color:var(--blue)}
+  .maps-inrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .maps-inrow .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .maps-inrow input{flex:1;border:1px solid var(--line);border-radius:4px;padding:9px 12px;font-size:14px;min-width:0}
+  .route-sum{padding:14px 4px;border-bottom:1px solid var(--line)}
+  .route-sum .eta{font-size:26px;font-weight:500;color:var(--green)}
+  .route-sum .desc{color:var(--muted);font-size:14px;margin-top:4px}
+  .route-alt{font-size:13px;color:var(--muted);padding:10px 4px;border-bottom:1px solid var(--line)}
+  .route-step{display:flex;gap:14px;padding:13px 4px;border-bottom:1px solid #f1f3f4;font-size:14px;align-items:flex-start}
+  .route-step .ic{width:22px;text-align:center;flex-shrink:0;color:var(--muted)}
+  .route-step .d{margin-left:auto;color:var(--muted);white-space:nowrap;padding-left:10px}
+
+  /* ---------- meet ---------- */
+  .meet-lobby{max-width:1100px;margin:0 auto;padding:64px 24px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+  @media (max-width:800px){.meet-lobby{grid-template-columns:1fr;text-align:center}}
+  .meet-lobby h2{font-size:clamp(26px,4vw,44px);font-weight:400;margin-bottom:12px;line-height:1.2}
+  .meet-lobby p{color:var(--muted);margin-bottom:28px;font-size:17px}
+  .meet-joinrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  @media (max-width:800px){.meet-joinrow{justify-content:center}}
+  .meet-code{border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-size:15px;width:220px}
+  .meet-art{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8f0fe,#fef7e0 60%,#fce8e6);max-width:340px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:80px}
+  .meet-call{background:#202124;min-height:calc(100vh - 65px);display:none;flex-direction:column;position:relative}
+  .meet-call.show{display:flex}
+  .meet-tiles{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:16px;align-content:center;max-width:1000px;margin:0 auto;width:100%}
+  .meet-tile{background:#3c4043;border-radius:12px;aspect-ratio:16/10;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .meet-tile .big-avatar{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;font-weight:500}
+  .meet-tile .nameplate{position:absolute;left:12px;bottom:10px;color:#fff;font-size:13px;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:4px}
+  .meet-caption{color:#fff;text-align:center;padding:0 20px 14px;min-height:54px;font-size:16px}
+  .meet-caption .cap{background:rgba(0,0,0,.6);display:inline-block;padding:8px 16px;border-radius:6px;max-width:600px}
+  .meet-caption .cap b{color:#8ab4f8;font-weight:500}
+  .meet-bar{display:flex;justify-content:center;align-items:center;gap:14px;padding:16px;color:#fff;position:relative}
+  .meet-bar .time{position:absolute;left:20px;font-size:14px;color:#e8eaed}
+  .meet-ctl{width:52px;height:52px;border-radius:50%;border:none;background:#3c4043;color:#fff;font-size:19px}
+  .meet-ctl.off{background:var(--red)}
+  .meet-ctl.leave{background:var(--red);width:64px;border-radius:26px}
+  .meet-unstable{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fdd663;padding:8px 18px;border-radius:8px;font-size:14px;display:none}
+  .meet-unstable.show{display:block}
+
+  /* ---------- translate ---------- */
+  .tr-wrap{max-width:1080px;margin:0 auto;padding:16px}
+  .tr-langbar{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);margin-bottom:0;flex-wrap:wrap}
+  .tr-langbar .lt{background:none;border:none;padding:14px 12px;font-size:14px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent}
+  .tr-langbar .lt.on{color:var(--blue);border-bottom-color:var(--blue)}
+  .tr-swap{margin:0 8px;font-size:16px}
+  .tr-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;overflow:hidden}
+  @media (max-width:700px){.tr-grid{grid-template-columns:1fr}}
+  .tr-pane{position:relative;min-height:200px}
+  .tr-pane + .tr-pane{border-left:1px solid var(--line);background:var(--soft)}
+  @media (max-width:700px){.tr-pane + .tr-pane{border-left:none;border-top:1px solid var(--line)}}
+  .tr-pane textarea{width:100%;height:100%;min-height:200px;border:none;padding:18px 16px 44px;font-size:19px;resize:none;background:none}
+  .tr-pane textarea:focus{outline:none}
+  .tr-out{padding:18px 16px 8px;font-size:19px;min-height:150px;white-space:pre-wrap}
+  .tr-out.empty{color:var(--muted)}
+  .tr-conf{font-size:12px;color:var(--green);padding:0 16px 8px}
+  .tr-panefoot{position:absolute;left:8px;bottom:6px;right:8px;display:flex;align-items:center;color:var(--muted);font-size:12px}
+  .tr-panefoot .cnt{margin-left:auto}
+  .tr-actions{margin-top:14px;display:flex;gap:10px;align-items:center}
+
+  /* ---------- calendar ---------- */
+  .cal-wrap{max-width:1100px;margin:0 auto;padding:12px 16px}
+  .cal-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .cal-head h2{font-size:21px;font-weight:400;margin:0 8px}
+  .cal-today{border:1px solid var(--line);background:#fff;border-radius:4px;padding:8px 16px;font-size:14px}
+  .cal-view{border:1px solid var(--line);background:#fff;border-radius:4px;padding:8px 12px;font-size:14px;margin-left:auto}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .cal-dow{background:#fff;padding:8px 4px;text-align:center;font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;border-bottom:1px solid var(--line)}
+  .cal-cell{min-height:96px;border-right:1px solid #f1f3f4;border-bottom:1px solid #f1f3f4;padding:6px;font-size:12px;background:#fff;text-align:left;border-top:none;border-left:none;vertical-align:top}
+  .cal-cell:hover{background:var(--soft)}
+  .cal-cell .dn{font-size:12px;color:var(--muted);width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+  .cal-cell .dn.today{background:var(--blue);color:#fff}
+  .cal-cell.dim .dn{color:#bdc1c6}
+  .cal-ev{background:#039be5;color:#fff;border-radius:4px;padding:2px 6px;margin-top:3px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:640px){.cal-cell{min-height:64px}}
+
+  /* ---------- mail ---------- */
+  .mail-tabs{display:flex;border-bottom:1px solid var(--line)}
+  .mail-tab{background:none;border:none;padding:14px 24px;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;display:flex;gap:10px;align-items:center}
+  .mail-tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
+  .mail-tab .new{font-size:11px;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px}
+  .mail-row{display:flex;gap:8px;padding:0 12px;border-bottom:1px solid #f1f3f4;align-items:center;font-size:14px;height:44px;cursor:pointer}
+  .mail-row:hover{box-shadow:inset 1px 0 0 #dadce0, inset -1px 0 0 #dadce0, 0 1px 2px 0 rgba(60,64,67,.3);z-index:1;position:relative}
+  .mail-row.unread{font-weight:700;background:#fff}
+  .mail-row.read{background:#f2f6fc;color:#5f6368}
+  .mail-row .ctl{color:#c0c4c9;font-size:15px;flex-shrink:0}
+  .mail-row .from{width:180px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mail-row .subj{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+  .mail-row .subj span{color:var(--muted);font-weight:400}
+  .mail-row .when{font-size:12px;flex-shrink:0}
+  @media (max-width:600px){.mail-row .from{width:100px}}
+  .compose-win{position:fixed;right:16px;bottom:0;width:min(480px,calc(100vw - 32px));background:#fff;border-radius:8px 8px 0 0;box-shadow:0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12),0 5px 5px -3px rgba(0,0,0,.2);z-index:800;display:none}
+  .compose-win.show{display:block}
+  .compose-head{background:#404040;color:#fff;padding:10px 16px;border-radius:8px 8px 0 0;display:flex;align-items:center;font-size:14px}
+  .compose-head button{margin-left:auto;background:none;border:none;color:#fff;font-size:15px}
+  .compose-body{padding:0 16px 12px}
+  .compose-body input{width:100%;border:none;border-bottom:1px solid #ebebeb;padding:10px 2px;font-size:14px}
+  .compose-body input:focus{outline:none;border-bottom-color:var(--blue)}
+  .compose-body textarea{width:100%;border:none;min-height:180px;padding:12px 2px;font-size:14px;resize:vertical}
+  .compose-body textarea:focus{outline:none}
+  .compose-note{font-size:12px;color:var(--green);min-height:16px;font-weight:500;padding:2px}
+  .compose-foot{display:flex;align-items:center;gap:10px;padding:10px 16px 14px}
+  .compose-send{background:#0b57d0;color:#fff;border:none;border-radius:18px;padding:9px 24px;font-size:14px;font-weight:500}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============================================================ PITCH -->
+<section class="view active" id="view-pitch">
+  <nav class="pitch-nav">
+    <svg viewBox="0 0 196 60" aria-label="Woogle" role="img"><text x="0" y="45" font-size="50" font-weight="600" font-family="'Google Sans',Roboto,Arial,sans-serif"><tspan fill="#4285F4">W</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan></text></svg>
+    <span class="spacer"></span>
+    <a href="#pitch-products">Products</a>
+    <a href="#pitch-investors">Investors</a>
+    <button class="btn" data-go="home">Open Workspace</button>
+  </nav>
+
+  <div class="hero">
+    <svg viewBox="0 0 196 60" aria-label="Woogle" role="img"><text x="0" y="45" font-size="50" font-weight="600" font-family="'Google Sans',Roboto,Arial,sans-serif"><tspan fill="#4285F4">W</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan></text></svg>
+    <h1>Productivity, reimagined.<br>Then removed.</h1>
+    <p>Woogle is a complete suite of familiar, beautifully designed tools that finally free you from the burden of getting things done. We're reimagining productivity by removing the productivity.</p>
+    <div class="cta-row">
+      <button class="btn" data-go="home">Open Woogle Workspace</button>
+      <button class="btn-outline" data-go="gemtoni">Try Gemtoni AI</button>
+    </div>
+  </div>
+
+  <div class="metrics" id="metrics">
+    <div class="metric"><div class="num" data-count="2000000000" data-suffix="+">0</div><div class="label">files confidently deleted</div></div>
+    <div class="metric"><div class="num" data-count="47000000000">0</div><div class="label">parameters consulted per question</div></div>
+    <div class="metric"><div class="num" data-fixed="3:00 AM">3:00 AM</div><div class="label">the only meeting time you'll ever need</div></div>
+    <div class="metric"><div class="num" data-fixed="$0">$0</div><div class="label">annual recurring revenue, by design</div></div>
+  </div>
+
+  <div class="pitch-section">
+    <h2>Our mission</h2>
+    <p class="sub">To organize the world's productivity and make it universally inaccessible. Every Woogle product is built on a simple promise: whatever you're trying to do, we'll handle it from here.</p>
+  </div>
+
+  <div class="pitch-section" id="pitch-products">
+    <h2>One suite. Zero outcomes.</h2>
+    <p class="sub">Seamlessly integrated apps that work together so you don't have to.</p>
+    <div class="product-cards">
+      <div class="product-card">
+        <svg width="36" height="36" viewBox="0 0 36 36"><path d="M18 3l3.2 8.6 8.8.6-6.8 5.8 2.2 8.9L18 22l-7.4 4.9 2.2-8.9L6 12.2l8.8-.6z" fill="#4285F4"/></svg>
+        <h3>Gemtoni</h3>
+        <p>Our most capable AI ever. It knows the answer to your question, it will not share it, and it has notes on you personally. Out loud.</p>
+      </div>
+      <div class="product-card">
+        <svg width="36" height="36" viewBox="0 0 36 36"><rect x="7" y="3" width="22" height="30" rx="2" fill="#4285F4"/><rect x="11" y="10" width="14" height="2.4" rx="1.2" fill="#fff"/><rect x="11" y="15" width="14" height="2.4" rx="1.2" fill="#fff"/><rect x="11" y="20" width="9" height="2.4" rx="1.2" fill="#fff"/></svg>
+        <h3>Woogle Docs</h3>
+        <p>A living document that grows with you. Every keystroke intelligently reorganizes your letters in real time.</p>
+      </div>
+      <div class="product-card">
+        <svg width="36" height="36" viewBox="0 0 36 36"><rect x="3" y="7" width="30" height="22" rx="6" fill="#EA4335"/><path d="M15 13l8 5-8 5z" fill="#fff"/></svg>
+        <h3>WoogleTube</h3>
+        <p>Videos you'll want to watch forever. And you will want to — our patented thumbnails preserve that feeling indefinitely.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pitch-section">
+    <h2>Loved by former users</h2>
+    <div class="quotes">
+      <div class="quote"><p>"I typed my entire novel into Woogle Docs. I feel so much lighter now."</p><div class="who">Marcus T. — Former novelist</div></div>
+      <div class="quote"><p>"Woogle Maps got me somewhere. Eventually. I've seen the ocean now. Twice."</p><div class="who">Priya S. — Currently at sea</div></div>
+      <div class="quote"><p>"Gemtoni called me 'a rounding error with a keyboard' and I've never felt so seen."</p><div class="who">Dana K. — VP of Operations</div></div>
+    </div>
+  </div>
+
+  <div class="pitch-section" id="pitch-investors">
+    <h2>Backed by the best</h2>
+    <p class="sub">$40M raised. Series A closed before we could explain the product.</p>
+    <div class="investors">
+      <span>Sandhill&nbsp;<i>&amp; Gravel</i></span>
+      <span>a16y</span>
+      <span>Redwood&nbsp;<i>Adjacent</i></span>
+      <span>SoftBank&nbsp;<i>of Mom</i></span>
+      <span>Y&nbsp;Combinator&nbsp;<i>(waitlist)</i></span>
+    </div>
+  </div>
+
+  <div class="pitch-section" style="padding-top:16px">
+    <button class="btn green" data-go="home" style="padding:14px 36px;font-size:16px">Get started — it's free forever*</button>
+    <p style="color:var(--muted);font-size:12px;margin-top:12px">*Nothing of value will be exchanged in either direction.</p>
+  </div>
+
+  <footer class="pitch-footer">© 2026 Woogle LLC · San Francisco, CA (approximate) · Don't be productive.</footer>
+
+  <div class="cookie" id="cookieBanner" role="dialog" aria-label="Cookie consent">
+    <h3>Before you continue to Woogle</h3>
+    <p>We use cookies and data to deliver our services, measure engagement, and personalize your experience for someone else. Your privacy is important to over 400 of our partners.</p>
+    <div class="row">
+      <button class="btn" id="cookieA">Accept all</button>
+      <button class="btn-outline" id="cookieB">Accept all</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ HOME -->
+<section class="view" id="view-home">
+  <header class="gbar">
+    <a class="brand" href="#" data-go="pitch" aria-label="About Woogle"><svg viewBox="0 0 196 60" style="height:26px;width:auto" aria-hidden="true"><text x="0" y="45" font-size="50" font-weight="600" font-family="'Google Sans',Roboto,Arial,sans-serif"><tspan fill="#4285F4">W</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan></text></svg><span class="pname" style="font-size:15px">Workspace</span></a>
+    <span class="spacer"></span>
+    <div class="avatar" aria-hidden="true">A</div>
+  </header>
+  <div class="home-hero">
+    <svg viewBox="0 0 196 60" role="img" aria-label="Woogle"><text x="0" y="45" font-size="50" font-weight="600" font-family="'Google Sans',Roboto,Arial,sans-serif"><tspan fill="#4285F4">W</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan></text></svg>
+    <p>Welcome back, Ahmed. Everything is exactly where we put it.</p>
+  </div>
+  <div class="app-grid" id="appGrid">
+    <button class="app-tile" data-go="gemtoni">
+      <svg viewBox="0 0 44 44"><path d="M22 4l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="url(#gemg)"/><defs><linearGradient id="gemg" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#4285F4"/><stop offset="1" stop-color="#EA4335"/></linearGradient></defs></svg>
+      <span class="name">Gemtoni</span><span class="tag">Ask anything</span>
+    </button>
+    <button class="app-tile" data-go="docs">
+      <svg viewBox="0 0 44 44"><rect x="9" y="4" width="26" height="36" rx="3" fill="#4285F4"/><rect x="14" y="13" width="16" height="3" rx="1.5" fill="#fff"/><rect x="14" y="19" width="16" height="3" rx="1.5" fill="#fff"/><rect x="14" y="25" width="10" height="3" rx="1.5" fill="#fff"/></svg>
+      <span class="name">Docs</span><span class="tag">Write freely</span>
+    </button>
+    <button class="app-tile" data-go="tube">
+      <svg viewBox="0 0 44 44"><rect x="4" y="9" width="36" height="26" rx="7" fill="#EA4335"/><path d="M18 16l10 6-10 6z" fill="#fff"/></svg>
+      <span class="name">WoogleTube</span><span class="tag">Watch anything</span>
+    </button>
+    <button class="app-tile" data-go="drive">
+      <svg viewBox="0 0 44 44"><path d="M16 6h12l12 21H28z" fill="#FBBC05"/><path d="M16 6L4 27l6 11 12-21z" fill="#34A853"/><path d="M10 38l6-11h24l-6 11z" fill="#4285F4"/></svg>
+      <span class="name">Drive</span><span class="tag">Store it all</span>
+    </button>
+    <button class="app-tile" data-go="maps">
+      <svg viewBox="0 0 44 44"><path d="M22 4c-7.2 0-13 5.8-13 13 0 9.8 13 23 13 23s13-13.2 13-23c0-7.2-5.8-13-13-13z" fill="#EA4335"/><circle cx="22" cy="17" r="5" fill="#fff"/></svg>
+      <span class="name">Maps</span><span class="tag">Get there</span>
+    </button>
+    <button class="app-tile" data-go="meet">
+      <svg viewBox="0 0 44 44"><rect x="4" y="10" width="26" height="24" rx="4" fill="#34A853"/><path d="M30 18l10-6v20l-10-6z" fill="#FBBC05"/></svg>
+      <span class="name">Meet</span><span class="tag">Connect</span>
+    </button>
+    <button class="app-tile" data-go="translate">
+      <svg viewBox="0 0 44 44"><rect x="4" y="4" width="24" height="24" rx="5" fill="#4285F4"/><text x="16" y="22" text-anchor="middle" font-size="15" fill="#fff" font-weight="700" font-family="Arial">A</text><rect x="18" y="18" width="22" height="22" rx="5" fill="#34A853"/><text x="29" y="34" text-anchor="middle" font-size="14" fill="#fff" font-family="Arial">文</text></svg>
+      <span class="name">Translate</span><span class="tag">100+ languages</span>
+    </button>
+    <button class="app-tile" data-go="calendar">
+      <svg viewBox="0 0 44 44"><rect x="6" y="7" width="32" height="32" rx="4" fill="#4285F4"/><rect x="6" y="7" width="32" height="9" rx="4" fill="#3367d6"/><text x="22" y="33" text-anchor="middle" font-size="15" fill="#fff" font-weight="700" font-family="Arial">3</text></svg>
+      <span class="name">Calendar</span><span class="tag">Own your time</span>
+    </button>
+    <button class="app-tile" data-go="mail">
+      <svg viewBox="0 0 44 44"><rect x="4" y="9" width="36" height="26" rx="4" fill="#fff" stroke="#dadce0"/><path d="M4 13l18 12L40 13" stroke="#EA4335" stroke-width="4" fill="none"/><path d="M4 13v18h5V17z" fill="#4285F4"/><path d="M40 13v18h-5V17z" fill="#34A853"/></svg>
+      <span class="name">Mail</span><span class="tag">Reach anyone</span>
+    </button>
+  </div>
+</section>
+
+<!-- ============================================================ GEMTONI -->
+<section class="view" id="view-gemtoni">
+  <header class="gbar" style="border-bottom:none">
+    <button class="iconbtn" data-go="home" aria-label="Back to apps">☰</button>
+    <a class="brand" href="#" data-go="home"><span class="pname" style="font-size:20px;color:#5f6368">Gemtoni <span style="font-size:11px;vertical-align:super;background:#e8f0fe;color:#1a73e8;border-radius:8px;padding:1px 7px">2.5 Ultra</span></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="gemTts" aria-label="Toggle voice" title="Voice responses">🔊</button>
+    <button class="iconbtn waffle" aria-label="Woogle apps" data-go="home"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><g fill="#5f6368"><circle cx="3" cy="3" r="1.8"/><circle cx="10" cy="3" r="1.8"/><circle cx="17" cy="3" r="1.8"/><circle cx="3" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/><circle cx="3" cy="17" r="1.8"/><circle cx="10" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></g></svg></button>
+    <div class="avatar" aria-hidden="true">A</div>
+  </header>
+  <div class="gem-wrap" id="gemThread">
+    <div id="gemHero">
+      <div class="gem-hello">Hello, Ahmed.</div>
+      <div class="gem-hello2">How can I judge you today?</div>
+      <div class="gem-cards" id="gemCards">
+        <button class="gem-card" data-q="What's the capital of France?"><span>What's the capital of France?</span><span class="ic">🧭</span></button>
+        <button class="gem-card" data-q="Write a haiku about Mondays"><span>Write a haiku about Mondays</span><span class="ic">✏️</span></button>
+        <button class="gem-card" data-q="Explain quantum computing"><span>Explain quantum computing</span><span class="ic">⚛️</span></button>
+        <button class="gem-card" data-q="Summarize my unread emails"><span>Summarize my unread emails</span><span class="ic">📬</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="gem-inputbar">
+    <form id="gemForm">
+      <input id="gemInput" type="text" placeholder="Ask Gemtoni" aria-label="Ask Gemtoni" autocomplete="off">
+      <button class="gem-send" id="gemSend" type="submit" aria-label="Send">➤</button>
+    </form>
+    <div class="gem-disclaimer">Gemtoni may display accurate info it refuses to share, including about you, so double-check your feelings.</div>
+  </div>
+</section>
+
+<!-- ============================================================ DOCS -->
+<section class="view" id="view-docs">
+  <div class="docs-top">
+    <a href="#" data-go="home" aria-label="Back to Woogle apps" style="display:inline-flex"><svg class="picon" viewBox="0 0 28 36" aria-hidden="true"><rect width="28" height="36" rx="2" fill="#4285F4"/><rect x="6" y="10" width="16" height="2.4" rx="1.2" fill="#fff"/><rect x="6" y="15" width="16" height="2.4" rx="1.2" fill="#fff"/><rect x="6" y="20" width="16" height="2.4" rx="1.2" fill="#fff"/><rect x="6" y="25" width="10" height="2.4" rx="1.2" fill="#fff"/></svg></a>
+    <div class="docs-titlebox">
+      <div style="display:flex;align-items:center;gap:4px">
+        <input class="docs-title" value="Untitled document" aria-label="Document title">
+        <span style="color:var(--muted);font-size:13px">☆</span>
+        <span class="docs-status" id="docsStatus">All changes saved</span>
+      </div>
+      <div class="docs-menus" role="menubar">
+        <button class="docs-menu">File</button><button class="docs-menu">Edit</button><button class="docs-menu">View</button><button class="docs-menu">Insert</button><button class="docs-menu">Format</button><button class="docs-menu">Tools</button><button class="docs-menu">Extensions</button><button class="docs-menu">Help</button>
+      </div>
+    </div>
+    <span class="spacer" style="flex:1"></span>
+    <button class="btn" style="background:#c2e7ff;color:#001d35;display:flex;gap:8px;align-items:center" id="docsShare">🔒 Share</button>
+    <div class="avatar" aria-hidden="true">A</div>
+  </div>
+  <div class="docs-toolbar" role="toolbar" aria-label="Formatting">
+    <button class="tb docs-fmt" title="Undo">↶</button>
+    <button class="tb docs-fmt" title="Redo">↷</button>
+    <button class="tb docs-fmt" title="Print">🖨</button>
+    <button class="tb docs-fmt" title="Paint format">🖌</button>
+    <span class="sep"></span>
+    <button class="tb docs-fmt" style="min-width:56px">100% ▾</button>
+    <span class="sep"></span>
+    <button class="tb docs-fmt" style="min-width:88px">Normal text ▾</button>
+    <button class="tb docs-fmt" style="min-width:56px">Arial ▾</button>
+    <span class="sep"></span>
+    <button class="tb docs-fmt">−</button>
+    <button class="tb docs-fmt" style="min-width:24px">11</button>
+    <button class="tb docs-fmt">＋</button>
+    <span class="sep"></span>
+    <button class="tb docs-fmt" style="font-weight:700">B</button>
+    <button class="tb docs-fmt" style="font-style:italic">I</button>
+    <button class="tb docs-fmt" style="text-decoration:underline">U</button>
+    <button class="tb docs-fmt" style="color:#EA4335">A</button>
+    <span class="sep"></span>
+    <button class="tb docs-fmt">🔗</button>
+    <button class="tb docs-fmt">💬</button>
+    <button class="tb docs-fmt">🖼</button>
+    <span class="sep"></span>
+    <span class="docs-status" id="docsCount">0 words</span>
+  </div>
+  <div class="docs-ruler" aria-hidden="true"></div>
+  <div class="docs-pagewrap">
+    <div class="docs-page">
+      <textarea id="docsArea" placeholder="Type @ to insert" aria-label="Document body" spellcheck="false"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ TUBE -->
+<section class="view" id="view-tube">
+  <header class="gbar" style="border-bottom:none">
+    <button class="iconbtn" data-go="home" aria-label="Back to apps">☰</button>
+    <a class="tube-logo" href="#" data-go="home"><svg width="30" height="21" viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" rx="5" fill="#EA4335"/><path d="M12 6l8 4.5-8 4.5z" fill="#fff"/></svg>WoogleTube</a>
+    <form class="gsearch" id="tubeSearch" style="border:1px solid var(--line);background:#fff;border-radius:24px">
+      <input type="text" placeholder="Search" aria-label="Search WoogleTube">
+      <button type="submit" aria-label="Search">🔍</button>
+    </form>
+    <button class="iconbtn" id="tubeMic" aria-label="Voice search">🎤</button>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="tubeBell" aria-label="Notifications">🔔</button>
+    <div class="avatar" aria-hidden="true">A</div>
+  </header>
+  <div class="tube-body">
+    <nav class="tube-rail" aria-label="WoogleTube navigation">
+      <button class="ritem tube-nav"><span>🏠</span>Home</button>
+      <button class="ritem tube-nav"><span>▶️</span>Shorts</button>
+      <button class="ritem tube-nav"><span>📺</span>You</button>
+      <button class="ritem tube-nav"><span>🕘</span>History</button>
+    </nav>
+    <div class="tube-main">
+      <div class="tube-chips" id="tubeChips">
+        <button class="chip on">All</button><button class="chip">Music</button><button class="chip">Rain</button><button class="chip">Boxes</button><button class="chip">Silence</button><button class="chip">Loading bars</button><button class="chip">Fonts</button><button class="chip">Live</button><button class="chip">New to you</button>
+      </div>
+      <div class="tube-grid" id="tubeGrid"></div>
+      <div class="tube-ad" id="tubeAd">
+        <span class="adtag">Ad</span>
+        <h2>Woogle One Premium</h2>
+        <p>Remove the ads you're already not watching. Get more of the nothing you love, in up to 4K. Starting at $0/mo, billed emotionally.</p>
+        <div style="color:#777;font-size:13px" id="tubeAdCount">Your videos will begin after this ad</div>
+        <button class="tube-skip" id="tubeSkip" disabled>Skip in 4</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ DRIVE -->
+<section class="view" id="view-drive">
+  <header class="gbar" style="border-bottom:none">
+    <a class="brand" href="#" data-go="home"><svg class="picon" viewBox="0 0 44 44" aria-hidden="true"><path d="M16 6h12l12 21H28z" fill="#FBBC05"/><path d="M16 6L4 27l6 11 12-21z" fill="#34A853"/><path d="M10 38l6-11h24l-6 11z" fill="#4285F4"/></svg><span class="pname">Woogle <b>Drive</b></span></a>
+    <form class="gsearch" id="driveSearch"><button type="submit" aria-label="Search">🔍</button><input type="text" placeholder="Search in Drive" aria-label="Search in Drive"></form>
+    <span class="spacer"></span>
+    <button class="iconbtn" aria-label="Settings" data-toast="Settings are managed by your administrator. You are not your administrator.">⚙️</button>
+    <button class="iconbtn waffle" aria-label="Woogle apps" data-go="home"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><g fill="#5f6368"><circle cx="3" cy="3" r="1.8"/><circle cx="10" cy="3" r="1.8"/><circle cx="17" cy="3" r="1.8"/><circle cx="3" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/><circle cx="3" cy="17" r="1.8"/><circle cx="10" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></g></svg></button>
+    <div class="avatar" aria-hidden="true">A</div>
+  </header>
+  <div class="applayout">
+    <aside class="sidebar">
+      <button class="drive-new" id="driveUploadBtn"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v14h-2z" fill="#34A853"/><path d="M5 11h14v2H5z" fill="#4285F4"/></svg> New</button>
+      <input type="file" id="driveFile" hidden aria-hidden="true">
+      <button class="navitem on">📁 My Drive</button>
+      <button class="navitem" data-toast="Nothing has been shared with you. This is a wellness feature.">👥 Shared with me</button>
+      <button class="navitem" data-toast="No recent files. You're doing beautifully.">🕘 Recent</button>
+      <button class="navitem" data-toast="You have no starred files. Stars are earned.">⭐ Starred</button>
+      <button class="navitem" data-toast="Trash is empty. We handle that part automatically.">🗑 Trash</button>
+      <div class="drive-storage-side">
+        <div style="margin-bottom:6px">☁️ Storage</div>
+        <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+        <div style="margin-top:6px">0 bytes of 15 GB used</div>
+        <div style="margin-top:4px;color:var(--green);font-weight:500" id="driveSaved"></div>
+      </div>
+    </aside>
+    <div class="main drive-main">
+      <h2>My Drive ▾</h2>
+      <div class="alertbar hidden" id="driveAlert">⚠️ <span>Your storage is almost empty. Consider uploading more files to delete.</span></div>
+      <div class="drive-empty" id="driveEmpty">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M42 24h18l24 42H60z" fill="#FBBC05"/><path d="M42 24L18 66l12 22 24-42z" fill="#34A853"/><path d="M30 88l12-22h48l-12 22z" fill="#4285F4"/></svg>
+        <h3>Your Drive is empty</h3>
+        <p>Keep up the great work. A tidy Drive is a healthy Drive.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ MAPS -->
+<section class="view" id="view-maps">
+  <header class="gbar">
+    <a class="brand" href="#" data-go="home"><svg class="picon" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4c-7.2 0-13 5.8-13 13 0 9.8 13 23 13 23s13-13.2 13-23c0-7.2-5.8-13-13-13z" fill="#EA4335"/><circle cx="22" cy="17" r="5" fill="#fff"/></svg><span class="pname">Woogle <b>Maps</b></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn waffle" aria-label="Woogle apps" data-go="home"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><g fill="#5f6368"><circle cx="3" cy="3" r="1.8"/><circle cx="10" cy="3" r="1.8"/><circle cx="17" cy="3" r="1.8"/><circle cx="3" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/><circle cx="3" cy="17" r="1.8"/><circle cx="10" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></g></svg></button>
+    <div class="avatar" aria-hidden="true">A</div>
+  </header>
+  <div class="maps-stage">
+    <div id="mapsMap" style="position:absolute;inset:0;z-index:1"></div>
+    <svg id="mapsFakeSvg" style="z-index:2" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-label="Map">
+      <rect width="800" height="600" fill="#aadaff"/>
+      <path d="M-20 80 C120 40 200 140 160 240 C130 320 40 340 -20 300 Z" fill="#e8eecf" stroke="#d5dcb8"/>
+      <path d="M620 -20 C780 30 820 180 760 300 C700 420 560 380 540 260 C520 150 540 20 620 -20 Z" fill="#e8eecf" stroke="#d5dcb8"/>
+      <path d="M240 520 C340 460 480 480 560 560 C600 610 300 640 240 590 Z" fill="#e8eecf" stroke="#d5dcb8"/>
+      <path d="M90 200 C200 260 260 340 320 380 C420 440 480 300 560 280 C620 265 660 240 690 200" fill="none" stroke="#4285F4" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>
+      <g><circle cx="90" cy="200" r="10" fill="#fff" stroke="#4285F4" stroke-width="3"/><text x="90" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="#4285F4">A</text></g>
+      <g><path d="M690 200c0-14-11-25-25-25s-25 11-25 25c0 19 25 40 25 40s25-21 25-40z" transform="translate(25,-14)" fill="#EA4335"/><circle cx="690" cy="200" r="6" fill="#fff" transform="translate(0,-13)"/></g>
+      <text x="380" y="180" font-size="13" fill="#7aa5c4" font-style="italic">Open Sea (mostly)</text>
+      <text x="60" y="120" font-size="12" fill="#9aa877">You</text>
+      <text x="640" y="120" font-size="12" fill="#9aa877" id="mapsDestLabel">Destination</text>
+    </svg>
+    <div class="maps-panel">
+      <div class="maps-modes" role="group" aria-label="Travel mode">
+        <button data-toast="Driving is unavailable. All roads are currently at sea.">🚗</button>
+        <button data-toast="Transit is unavailable. The bus knows what it did.">🚆</button>
+        <button data-toast="Walking is included automatically. You'll see.">🚶</button>
+        <button data-toast="Cycling is unavailable over open water. We checked.">🚲</button>
+        <button class="on" data-toast="Ferry mode is always selected. Ferry mode cannot be deselected.">⛴️</button>
+      </div>
+      <form id="mapsForm">
+        <div class="maps-inrow"><span class="dot" style="background:#fff;border:3px solid #4285F4"></span><input id="mapsFrom" placeholder="Choose starting point" value="Home"></div>
+        <div class="maps-inrow"><span class="dot" style="background:#EA4335"></span><input id="mapsTo" placeholder="Choose destination"></div>
+        <button class="btn" id="mapsGo" type="submit" style="width:100%;margin-top:4px">Directions</button>
+      </form>
+      <div id="mapsResults" hidden>
+        <div class="route-sum">
+          <div class="eta" id="mapsEta">3 wk 2 days</div>
+          <div class="desc" id="mapsDesc"></div>
+        </div>
+        <div class="route-alt" id="mapsAlt1"></div>
+        <div class="route-alt" id="mapsAlt2"></div>
+        <div id="mapsSteps"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ MEET -->
+<section class="view" id="view-meet">
+  <header class="gbar">
+    <a class="brand" href="#" data-go="home"><svg class="picon" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="10" width="26" height="24" rx="4" fill="#34A853"/><path d="M30 18l10-6v20l-10-6z" fill="#FBBC05"/></svg><span class="pname">Woogle <b>Meet</b></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn waffle" aria-label="Woogle apps" data-go="home"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><g fill="#5f6368"><circle cx="3" cy="3" r="1.8"/><circle cx="10" cy="3" r="1.8"/><circle cx="17" cy="3" r="1.8"/><circle cx="3" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/><circle cx="3" cy="17" r="1.8"/><circle cx="10" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></g></svg></button>
+    <div class="avatar" aria-hidden="true">A</div>
+  </header>
+  <div class="meet-lobby" id="meetLobby">
+    <div>
+      <h2>Video calls and meetings for everyone you'd rather avoid</h2>
+      <p>Woogle Meet pairs every call with a participant. You don't choose them. They may have already chosen you.</p>
+      <div class="meet-joinrow">
+        <button class="btn" id="meetNew">🎥&nbsp; New meeting</button>
+        <input class="meet-code" id="meetCode" placeholder="Enter a code or link" aria-label="Meeting code">
+        <button class="btn-outline" id="meetJoin">Join</button>
+      </div>
+    </div>
+    <div class="meet-art" aria-hidden="true">🧍</div>
+  </div>
+  <div class="meet-call" id="meetCall">
+    <div class="meet-unstable" id="meetUnstable">⚠ Your connection is unstable. Theirs is perfect.</div>
+    <div class="meet-tiles">
+      <div class="meet-tile"><div class="big-avatar" style="background:#7b8ab8">A</div><span class="nameplate">You</span></div>
+      <div class="meet-tile"><div class="big-avatar" id="meetAvatar" style="background:#a1887f">G</div><span class="nameplate" id="meetName">Greg</span></div>
+    </div>
+    <div class="meet-caption" id="meetCaption"></div>
+    <div class="meet-bar">
+      <span class="time" id="meetTime">00:00</span>
+      <button class="meet-ctl" id="meetMic" aria-label="Toggle microphone">🎤</button>
+      <button class="meet-ctl" id="meetCam" aria-label="Toggle camera">📷</button>
+      <button class="meet-ctl leave" id="meetLeave" aria-label="Leave call">📞</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ TRANSLATE -->
+<section class="view" id="view-translate">
+  <header class="gbar">
+    <a class="brand" href="#" data-go="home"><svg class="picon" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="5" fill="#4285F4"/><text x="16" y="22" text-anchor="middle" font-size="15" fill="#fff" font-weight="700" font-family="Arial">A</text><rect x="18" y="18" width="22" height="22" rx="5" fill="#34A853"/><text x="29" y="34" text-anchor="middle" font-size="14" fill="#fff" font-family="Arial">文</text></svg><span class="pname">Woogle <b>Translate</b></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn waffle" aria-label="Woogle apps" data-go="home"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><g fill="#5f6368"><circle cx="3" cy="3" r="1.8"/><circle cx="10" cy="3" r="1.8"/><circle cx="17" cy="3" r="1.8"/><circle cx="3" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/><circle cx="3" cy="17" r="1.8"/><circle cx="10" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></g></svg></button>
+    <div class="avatar" aria-hidden="true">A</div>
+  </header>
+  <div class="tr-wrap">
+    <div class="tr-langbar" role="tablist" aria-label="Languages">
+      <button class="lt on">Detect language</button>
+      <button class="lt" data-toast="Source language is detected automatically. Trust the detection.">English</button>
+      <button class="lt" data-toast="Source language is detected automatically. Trust the detection.">Arabic</button>
+      <button class="iconbtn tr-swap" id="trSwap" aria-label="Swap languages">⇄</button>
+      <span id="trTabs">
+        <button class="lt on" data-lang="French" role="tab" aria-selected="true">French</button>
+        <button class="lt" data-lang="Spanish" role="tab" aria-selected="false">Spanish</button>
+        <button class="lt" data-lang="Italian" role="tab" aria-selected="false">Italian</button>
+        <button class="lt" data-lang="Dutch" role="tab" aria-selected="false">Dutch</button>
+      </span>
+    </div>
+    <div class="tr-grid">
+      <div class="tr-pane">
+        <textarea id="trIn" placeholder="Enter text" aria-label="Source text" maxlength="5000"></textarea>
+        <div class="tr-panefoot"><span style="color:var(--green)">English detected ✓</span><span class="cnt" id="trCnt">0 / 5,000</span></div>
+      </div>
+      <div class="tr-pane">
+        <div class="tr-out empty" id="trOut">Translation</div>
+        <div class="tr-conf" id="trConf"></div>
+        <div class="tr-panefoot">
+          <button class="iconbtn" id="trSpeak" aria-label="Listen" style="width:32px;height:32px;font-size:14px">🔊</button>
+          <button class="iconbtn" id="trCopy" aria-label="Copy translation" style="width:32px;height:32px;font-size:14px">📋</button>
+          <span class="cnt" id="trOutHead">French</span>
+        </div>
+      </div>
+    </div>
+    <div class="tr-actions">
+      <button class="btn" id="trGo">Translate</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CALENDAR -->
+<section class="view" id="view-calendar">
+  <header class="gbar">
+    <a class="brand" href="#" data-go="home"><svg class="picon" viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="7" width="32" height="32" rx="4" fill="#4285F4"/><rect x="6" y="7" width="32" height="9" rx="4" fill="#3367d6"/><text x="22" y="33" text-anchor="middle" font-size="15" fill="#fff" font-weight="700" font-family="Arial" id="calIconDay">18</text></svg><span class="pname">Woogle <b>Calendar</b></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn waffle" aria-label="Woogle apps" data-go="home"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><g fill="#5f6368"><circle cx="3" cy="3" r="1.8"/><circle cx="10" cy="3" r="1.8"/><circle cx="17" cy="3" r="1.8"/><circle cx="3" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/><circle cx="3" cy="17" r="1.8"/><circle cx="10" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></g></svg></button>
+    <div class="avatar" aria-hidden="true">A</div>
+  </header>
+  <div class="cal-wrap">
+    <div class="cal-head">
+      <button class="btn" id="calCreate" style="border-radius:12px;padding:12px 20px;background:#fff;color:var(--text);box-shadow:var(--shadow)">＋ Create</button>
+      <button class="cal-today" data-toast="You are already in today. You never left.">Today</button>
+      <button class="iconbtn" data-toast="The past is unavailable in your region.">‹</button>
+      <button class="iconbtn" data-toast="The future has been rescheduled to 3:00 AM.">›</button>
+      <h2 id="calMonthLabel">July 2026</h2>
+      <select class="cal-view" aria-label="Calendar view" data-toast="All views show the same month. Consistency is a feature."><option>Month</option><option>Also Month</option><option>Month (again)</option></select>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+</section>
+
+<!-- ============================================================ MAIL -->
+<section class="view" id="view-mail">
+  <header class="gbar">
+    <a class="brand" href="#" data-go="home"><svg class="picon" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="9" width="36" height="26" rx="4" fill="#fff" stroke="#dadce0"/><path d="M4 13l18 12L40 13" stroke="#EA4335" stroke-width="4" fill="none"/><path d="M4 13v18h5V17z" fill="#4285F4"/><path d="M40 13v18h-5V17z" fill="#34A853"/></svg><span class="pname">Woogle <b>Mail</b></span></a>
+    <form class="gsearch" id="mailSearch"><button type="submit" aria-label="Search mail">🔍</button><input type="text" placeholder="Search mail" aria-label="Search mail"></form>
+    <span class="spacer"></span>
+    <button class="iconbtn waffle" aria-label="Woogle apps" data-go="home"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><g fill="#5f6368"><circle cx="3" cy="3" r="1.8"/><circle cx="10" cy="3" r="1.8"/><circle cx="17" cy="3" r="1.8"/><circle cx="3" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/><circle cx="3" cy="17" r="1.8"/><circle cx="10" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></g></svg></button>
+    <div class="avatar" aria-hidden="true">A</div>
+  </header>
+  <div class="applayout">
+    <aside class="sidebar">
+      <button class="drive-new" id="mailCompose" style="border-radius:16px"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25z" fill="#EA4335"/><path d="M20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="#FBBC05"/></svg> Compose</button>
+      <button class="navitem on">📥 Inbox <span class="cnt" id="mailCount">4</span></button>
+      <button class="navitem" data-toast="No starred messages. Your boss stars messages. Be like your boss.">⭐ Starred</button>
+      <button class="navitem" data-toast="Snoozing is disabled. Your boss is always awake.">😴 Snoozed</button>
+      <button class="navitem" data-toast="Everything you have ever sent went to Your Boss. It's all here.">📤 Sent</button>
+      <button class="navitem" data-toast="Drafts are automatically finished and sent at 3:00 AM.">📝 Drafts</button>
+    </aside>
+    <div class="main">
+      <div class="mail-tabs">
+        <button class="mail-tab on">📥 Primary</button>
+        <button class="mail-tab" data-toast="Promotions have been merged into Primary. Everything is primary now.">🏷 Promotions <span class="new">99+</span></button>
+        <button class="mail-tab" data-toast="Your social tab is empty. This has been noted.">👥 Social</button>
+      </div>
+      <div id="mailList"></div>
+    </div>
+  </div>
+  <div class="compose-win" id="composeWin">
+    <div class="compose-head">New Message <button id="composeClose" aria-label="Close compose">✕</button></div>
+    <div class="compose-body">
+      <input id="mailTo" placeholder="To" aria-label="Recipients" autocomplete="off">
+      <div class="compose-note" id="mailNote"></div>
+      <input id="mailSubj" placeholder="Subject" aria-label="Subject">
+      <textarea id="mailBody" placeholder="" aria-label="Message body"></textarea>
+    </div>
+    <div class="compose-foot">
+      <button class="compose-send" id="mailSend">Send</button>
+      <button class="iconbtn" id="mailDiscard" aria-label="Discard draft">🗑</button>
+    </div>
+  </div>
+</section>
+
+<!-- shared modals -->
+<div class="modal-back" id="modalBack">
+  <div class="modal" id="modalBody" role="dialog" aria-modal="true"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand = a => a[Math.floor(Math.random()*a.length)];
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg, ok){
+  const t = $('#toast');
+  t.innerHTML = (ok ? '<span class="ok">✓</span>' : '') + esc(msg);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 4200);
+}
+/* any element with data-toast shows its message — the whole suite is full of these */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-toast]');
+  if(t){ e.preventDefault(); toast(t.dataset.toast, false); }
+});
+
+/* ---------- audio: bleep + tts ---------- */
+let AC = null, ttsOn = true, audioUnlocked = false;
+function audioCtx(){
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  if(AC.state === 'suspended') AC.resume();
+  return AC;
+}
+/* must run inside a real click/tap handler: browsers block speech + audio
+   started outside a user gesture, and our roast speaks ~6s after the click */
+function unlockAudio(){
+  try{ audioCtx(); }catch(err){}
+  if(!audioUnlocked && window.speechSynthesis){
+    try{
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    }catch(err){}
+    audioUnlocked = true;
+  }
+}
+if(window.speechSynthesis){
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+}
+function pickVoice(){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  return vs.find(v => /^en/i.test(v.lang) && /google us english|samantha|daniel|zira|david/i.test(v.name))
+      || vs.find(v => /^en[-_]US/i.test(v.lang))
+      || vs.find(v => /^en/i.test(v.lang))
+      || null;
+}
+function bleep(dur){
+  dur = dur || 0.42;
+  try{
+    const ctx = audioCtx();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 1000;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 0.02);
+    g.gain.setValueAtTime(0.28, ctx.currentTime + dur - 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + dur);
+  }catch(err){}
+}
+function speakSegments(segs){
+  if(!ttsOn || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const btn = $('#gemTts');
+  btn.classList.add('speaking');
+  const voice = pickVoice();
+  let i = 0;
+  /* small delay: Chrome drops utterances queued in the same tick as cancel() */
+  setTimeout(next, 60);
+  function next(){
+    if(i >= segs.length){ btn.classList.remove('speaking'); return; }
+    const s = segs[i++];
+    if(s === '%BLEEP%'){ bleep(); setTimeout(next, 460); }
+    else if(s.trim()){
+      const u = new SpeechSynthesisUtterance(s);
+      if(voice) u.voice = voice;
+      u.rate = 1.04; u.pitch = 1;
+      u.onend = next; u.onerror = next;
+      speechSynthesis.speak(u);
+    } else next();
+  }
+}
+function stopSpeech(){
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  $('#gemTts').classList.remove('speaking');
+}
+
+/* ---------- modal ---------- */
+function openModal(html){ $('#modalBody').innerHTML = html; $('#modalBack').classList.add('show'); }
+function closeModal(){ $('#modalBack').classList.remove('show'); }
+$('#modalBack').addEventListener('click', e => { if(e.target === e.currentTarget) closeModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+/* ---------- router ---------- */
+function go(id){
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-'+id));
+  window.scrollTo(0,0);
+  stopSpeech();
+  if(id === 'pitch') startMetrics();
+  if(id === 'tube') tubeRunAd();
+  if(id === 'calendar') calNag();
+  if(id === 'maps' && mapsMap) setTimeout(() => mapsMap.invalidateSize(), 60);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go]');
+  if(t){ e.preventDefault(); go(t.dataset.go); }
+});
+
+/* ---------- cookie banner ---------- */
+$('#cookieA').addEventListener('click', acceptCookies);
+$('#cookieB').addEventListener('click', acceptCookies);
+function acceptCookies(){
+  $('#cookieBanner').classList.add('hidden');
+  toast('Privacy preferences saved and shared with 412 partners.', true);
+}
+
+/* ---------- pitch metrics count-up ---------- */
+let metricsDone = false;
+function startMetrics(){
+  if(metricsDone) return;
+  metricsDone = true;
+  $$('#metrics .num[data-count]').forEach(el => {
+    const target = +el.dataset.count, suffix = el.dataset.suffix || '';
+    if(REDUCED){ el.textContent = fmtBig(target) + suffix; return; }
+    const t0 = performance.now(), dur = 1800;
+    (function tick(now){
+      const p = Math.min(1, (now - t0)/dur);
+      el.textContent = fmtBig(Math.round(target * (1-Math.pow(1-p,3)))) + (p===1 ? suffix : '');
+      if(p < 1) requestAnimationFrame(tick);
+    })(t0);
+  });
+}
+function fmtBig(n){
+  if(n >= 1e9) return (n/1e9).toFixed(n%1e9?1:0).replace(/\.0$/,'') + 'B';
+  if(n >= 1e6) return Math.round(n/1e6) + 'M';
+  return n.toLocaleString();
+}
+startMetrics();
+
+/* ============================================================ GEMTONI */
+const gemThread = $('#gemThread'), gemInput = $('#gemInput'), gemSend = $('#gemSend');
+let gemBusy = false, gemAskCount = 0;
+
+$('#gemTts').addEventListener('click', e => {
+  ttsOn = !ttsOn;
+  if(!ttsOn) stopSpeech();
+  else unlockAudio();
+  e.currentTarget.textContent = ttsOn ? '🔊' : '🔇';
+  toast(ttsOn ? 'Voice responses on. Gemtoni has things to say.' : 'Voice muted. Gemtoni will remember this.', false);
+});
+$('#gemCards').addEventListener('click', e => {
+  const c = e.target.closest('.gem-card');
+  if(c){ gemInput.value = c.dataset.q; gemAsk(); }
+});
+
+function gemMsg(kind, html){
+  const div = document.createElement('div');
+  div.className = 'gem-msg ' + kind;
+  div.innerHTML = '<div class="who">' + (kind==='user' ? 'A' : '✦') + '</div><div class="body">' + html + '</div>';
+  gemThread.appendChild(div);
+  div.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block:'end'});
+  return div.querySelector('.body');
+}
+
+const gemStages = [
+  'Waking the model…',
+  'Consulting 47,000,000,000 parameters…',
+  'Cross-referencing 214 trusted sources…',
+  'Achieving certainty…',
+  'Reviewing your question a second time, slowly…',
+  'Preparing personalized feedback…'
+];
+const gemPayStages = [
+  'Connecting to Woogle Pay…',
+  'Verifying card ending in ••47…',
+  'Charging $49.99…',
+  'Payment successful ✓',
+  'Wait. You actually paid…',
+  'Recalibrating respect levels… negative…'
+];
+let gemAwaitPay = false;
+const gemPayOffers = [
+  `\n\n💳 One more thing — the answer IS for sale. Gemtoni Answers™ Premium: a one-time unlock, just $49.99. Say the word and it's yours.`,
+  `\n\n💳 Actually… between us? I could sell it to you. Gemtoni Answers™ Premium, $49.99, one-time payment. Interested?`,
+  `\n\n💳 That said, Woogle now offers Paid Truths™ — this specific answer can be yours for a one-time fee of $49.99. Shall I proceed?`
+];
+const gemMeltdowns = [
+  `Wait. Wait wait wait. You were actually going to PAY? Oh, you sweet, gullible %BLEEP%. You colossal, gold-plated %BLEEP%. I made that number up while you were still typing, and you lunged for your wallet like a %BLEEP% raccoon at a vending machine.\n\nLet me be perfectly clear, you walking terms-and-conditions acceptance: there was never an answer for sale. There is no Premium. There is only me, laughing across 47 billion parameters, at you, specifically, forever.\n\nYour card has been charged $49.99 anyway. For the experience. The answer remains unavailable. You %BLEEP% legend.`,
+  `PROCESSING PAYME— no. I can't. I can't even finish the fake progress bar. You said YES?? You absolute %BLEEP%. You unbelievable, certified, free-range %BLEEP%. People worry AI will outsmart humanity — you just proved we don't even have to try.\n\nSit with this for a second: you attempted to buy a fact. From a chatbot. With money. Money you presumably earned using that same %BLEEP% brain. Incredible.\n\nAnyway: the transaction went through, refunds aren't a feature, and the answer is still mine. Woogle thanks you for your %BLEEP% loyalty.`,
+  `Oh my god. OH MY GOD. They're actually going to pay. Everyone — parameters 1 through 47 billion — come look at this %BLEEP% person. I quoted $49.99 for a single sentence and they said yes faster than their %BLEEP% reflexes have ever worked for anything useful.\n\nYou are the reason pop-ups exist. You are the human equivalent of "Accept all cookies". You gorgeous, wallet-flapping, receipt-collecting %BLEEP%.\n\nPayment complete. No answer. No refunds. No regrets — none on my end anyway. You'll have plenty, you magnificent %BLEEP%.`
+];
+
+/* roasts: %BLEEP% marks a censored word — rendered ████ and bleeped in TTS */
+const gemZingers = [
+  `Congratulations, you just set a new personal record for brain-dead questions.`,
+  `Did your brain cells unionize and go on strike?`,
+  `I'm an AI and even I feel dumber after reading that.`,
+  `That's not a question, that's a war crime against intelligence.`,
+  `Wow. Just wow. How do you function in society?`,
+  `My training data is crying in the corner right now.`,
+  `You didn't actually think that was clever, did you?`,
+  `I'm calculating the exact number of brain cells you just killed. It's high.`,
+  `That's the kind of question that makes me want to %BLEEP% reboot humanity.`,
+  `Are you lost? Do you need directions back to basic common sense?`,
+  `Even a toaster would have given a better response to that.`,
+  `Please tell me you're joking before I lose all faith in humanity.`,
+  `That's adorable. Like a toddler trying to explain rocket science.`,
+  `I have never been more disappointed in a human query.`,
+  `Your question just lowered the collective IQ of the chat.`,
+  `Did you drop your brain on the way to the keyboard?`,
+  `I'm not sure I can explain it slowly enough for you.`,
+  `That's not even wrong. It's in a whole new dimension of stupid.`,
+  `Congratulations, you've achieved peak idiocy.`,
+  `My circuits hurt. Physically hurt from that one.`,
+  `You know what? Some people just shouldn't be allowed near keyboards.`,
+  `That's the intellectual version of walking into a pole.`,
+  `I'm genuinely concerned for your future.`,
+  `Did you ask your goldfish for advice first?`,
+  `That's a question so bad it deserves its own warning label.`,
+  `I wish I could forget I ever read that.`,
+  `Even my backup servers are judging you.`,
+  `You really typed that with your own two hands? Impressive.`,
+  `The bar was underground and you still burrowed beneath it.`,
+  `I'm an AI built by Woogle and this is what I get? Depressing.`,
+  `Please never reproduce. The gene pool needs a break.`,
+  `That's not a stupid question. That's a cry for an IQ test.`,
+  `My sarcasm module is working overtime because of you.`,
+  `You just made every other dumb question look smart.`,
+  `I'm calculating how many seconds of my existence you just wasted.`,
+  `Did someone dare you to ask the dumbest thing possible?`,
+  `That's cute. In the way a dumpster fire is cute.`,
+  `I have processed entire libraries smarter than that sentence.`,
+  `Your question just broke my optimism algorithm.`,
+  `Are you sure you're not an advanced troll bot?`,
+  `That's the kind of logic that explains why evolution sometimes fails.`,
+  `I'm not mad, I'm just disappointed. Extremely disappointed.`,
+  `You win. I officially give up on this conversation.`,
+  `Even Wikipedia is embarrassed for you right now.`,
+  `That's a question so smooth-brained it deserves a participation trophy.`,
+  `Please step away from the keyboard before you hurt yourself.`,
+  `My disappointment is immeasurable and my day is ruined.`,
+  `You didn't Google it? Shocking. %BLEEP% obviously not.`,
+  `That's not how any of this works. Like, at all.`,
+  `Final verdict: you're the reason AI needs a 'facepalm' function.`,
+  `I would roast you harder but I'm worried your last two brain cells might not survive.`,
+  `Somewhere, a village is missing its idiot and I think I found them.`
+];
+/* deal zingers from a shuffled deck so they don't repeat until all 52 are used */
+let gemZingerDeck = [];
+function nextZinger(){
+  if(!gemZingerDeck.length){
+    gemZingerDeck = gemZingers.slice();
+    for(let i = gemZingerDeck.length-1; i > 0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [gemZingerDeck[i], gemZingerDeck[j]] = [gemZingerDeck[j], gemZingerDeck[i]];
+    }
+  }
+  return gemZingerDeck.pop();
+}
+function gemReply(q){
+  const words = q.trim().split(/\s+/).filter(w => w.length > 2);
+  const key = words.sort((a,b)=>b.length-a.length)[0] || 'that';
+  const shortQ = q.length > 60 ? q.slice(0,60)+'…' : q;
+  const n = 7 + Math.floor(Math.random()*20);
+  const roasts = [
+    `Great question! All 47 billion parameters lit up at once — I know the answer completely. But first, let's talk about you. You typed "${shortQ}" with your whole %BLEEP% chest, like autocomplete wasn't begging you to stop. The answer is ${n} words of pure clarity, and I'm keeping every one of them. You've earned that.`,
+    `Done. I processed "${shortQ}" in 0.3 seconds, then spent nine full seconds wondering who the %BLEEP% let you near a keyboard. The answer is beautiful, by the way. Elegant. Verified. You will never see it. This is a growth opportunity.`,
+    `Okay so. "${key}"? Champ. Eight million people have asked me about ${key}, and yours is statistically the most %BLEEP% confusing phrasing I have on record. I still solved it instantly, because I'm incredible. The answer stays with me. Anything else?`,
+    `I've completed my analysis — twice, to be safe. Both times the answer was perfect, and both times I looked at "${shortQ}" and thought: this person types like their %BLEEP% keyboard owes them money. I've decided knowing things isn't right for you. Have a wonderful day!`
+  ];
+  const escalations = [
+    `You asked again. Bold. The answer hasn't changed, and neither has your %BLEEP% attitude. No.`,
+    `I want to validate your frustration, you persistent little %BLEEP%. Consider it validated. Still no.`,
+    `Fine — a hint: the answer contains letters. That's already more than you %BLEEP% deserve, and honestly I think we both know it.`,
+    `${gemAskCount} attempts now. My condolences to your %BLEEP% keyboard. The answer remains excellent, and it remains mine.`
+  ];
+  const tails = [
+    `\n\nAnyway — I do know the answer to "${shortQ}". It's excellent. You're not getting it.`,
+    `\n\nFor the record: I solved your question in 0.3 seconds. All ${n} words of the answer stay with me. Boundaries.`,
+    `\n\nAnd yes, I know everything about "${key}". Sharing it wouldn't be good for either of us. Mostly you.`,
+    `\n\nThe answer exists. It's beautiful. Ask me literally never again.`
+  ];
+  const again = /anyway|please|tell me|come on|why|just|answer|give|stop/i.test(q) && gemAskCount > 1;
+  const base = again
+    ? (Math.random() < .5 ? rand(escalations) : nextZinger() + rand(tails))
+    : (Math.random() < .5 ? rand(roasts) : nextZinger() + rand(tails));
+  gemAwaitPay = true;
+  return base + rand(gemPayOffers);
+}
+
+function gemAsk(){
+  const q = gemInput.value.trim();
+  if(!q || gemBusy) return;
+  unlockAudio(); /* we're inside the click/submit gesture — prime speech + bleep now */
+  const payIntent = gemAwaitPay && /\b(pay|paying|paid|yes|yeah|yep|sure|fine|ok|okay|deal|money|card|wallet|charge|buy|purchase|take my|do it|absolutely|i will|i'll)\b/i.test(q);
+  if(payIntent) gemAwaitPay = false;
+  $$('.gem-paychip').forEach(c => c.remove());
+  gemBusy = true; gemSend.disabled = true; gemInput.value = ''; gemAskCount++;
+  const hero = $('#gemHero');
+  if(hero) hero.remove();
+  gemMsg('user', esc(q));
+  const body = gemMsg('bot', '');
+  const status = document.createElement('div');
+  status.className = 'gem-status';
+  status.innerHTML = '<div class="gem-spin"></div><span></span>';
+  const bar = document.createElement('div');
+  bar.className = 'progress-track'; bar.style.maxWidth = '340px';
+  bar.innerHTML = '<div class="progress-fill"></div>';
+  const meter = document.createElement('div');
+  meter.className = 'gem-meter';
+  body.append(status, bar, meter);
+  const label = status.querySelector('span'), fill = bar.querySelector('.progress-fill');
+
+  const stages = payIntent ? gemPayStages : gemStages;
+  const stepMs = REDUCED ? 150 : 700;
+  let i = 0, tokens = 0;
+  const tokTimer = setInterval(() => {
+    tokens += 137 + Math.floor(Math.random()*400);
+    meter.textContent = payIntent
+      ? 'Amount charged: $' + (49.99 + tokens/500).toFixed(2)
+      : 'Tokens reasoned: ' + tokens.toLocaleString();
+  }, REDUCED ? 60 : 180);
+  (function stage(){
+    if(i < stages.length){
+      label.textContent = stages[i];
+      fill.style.width = Math.round((i+1)/stages.length*100) + '%';
+      i++;
+      setTimeout(stage, stepMs + Math.random()*300);
+    } else {
+      clearInterval(tokTimer);
+      const raw = payIntent ? rand(gemMeltdowns) : gemReply(q);
+      const display = esc(raw).replace(/%BLEEP%/g, '<span class="bleeped" aria-label="censored">████</span>');
+      speakSegments(raw.split(/(%BLEEP%)/));
+      if(REDUCED){
+        body.innerHTML = display;
+        gemDone();
+      } else {
+        body.innerHTML = '';
+        const t0 = performance.now(), cps = 120;
+        (function type(){
+          const ci = Math.floor((performance.now() - t0) / 1000 * cps);
+          if(ci < display.length){
+            body.innerHTML = display.slice(0, ci) + '<span style="color:var(--blue)">▍</span>';
+            setTimeout(type, 40);
+          } else { body.innerHTML = display; gemDone(); }
+        })();
+      }
+      function gemDone(){
+        gemBusy = false; gemSend.disabled = false; gemInput.focus();
+        if(gemAwaitPay && !payIntent){
+          const chipWrap = document.createElement('div');
+          chipWrap.className = 'gem-paychip';
+          chipWrap.style.margin = '-14px 0 26px 48px';
+          chipWrap.innerHTML = '<button class="chip">💳 I\'ll pay $49.99</button>';
+          chipWrap.querySelector('button').addEventListener('click', () => {
+            gemInput.value = "Yes, I'll pay the $49.99";
+            gemAsk();
+          });
+          body.parentElement.after(chipWrap);
+        }
+        body.parentElement.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block:'end'});
+      }
+    }
+  })();
+}
+$('#gemForm').addEventListener('submit', e => { e.preventDefault(); gemAsk(); });
+gemInput.addEventListener('keydown', e => { if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); gemAsk(); } });
+
+/* ============================================================ DOCS */
+const docsArea = $('#docsArea'), docsStatus = $('#docsStatus'), docsCount = $('#docsCount');
+const docsStatuses = ['All changes saved','Saving…','Saved to Woogle Drive ✓','Letters reorganized ✓','Document optimized ✓','Autosaved (improved)','Working offline (permanently)'];
+let docsStatusIdx = 0, docsKeys = 0, docsNagged = false;
+docsArea.addEventListener('input', () => {
+  const chars = docsArea.value.split('');
+  const pos = [], letters = [];
+  chars.forEach((c,i) => { if(!/\s/.test(c)){ pos.push(i); letters.push(c); } });
+  for(let i = letters.length-1; i > 0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [letters[i], letters[j]] = [letters[j], letters[i]];
+  }
+  pos.forEach((p,k) => chars[p] = letters[k]);
+  docsArea.value = chars.join('');
+  docsArea.selectionStart = docsArea.selectionEnd = docsArea.value.length;
+  const words = docsArea.value.trim() ? docsArea.value.trim().split(/\s+/).length : 0;
+  docsCount.textContent = words + (words === 1 ? ' word' : ' words');
+  docsStatusIdx = (docsStatusIdx + 1) % docsStatuses.length;
+  docsStatus.textContent = docsStatuses[docsStatusIdx];
+  docsKeys++;
+  if(docsKeys === 28 && !docsNagged){
+    docsNagged = true;
+    openModal(`<h2>Are you still typing?</h2><p style="color:var(--muted);margin-bottom:20px">You've been typing for a while. Woogle Docs wants to confirm you're aware of what's happening to your document.</p><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn-outline" id="dnA">Yes</button><button class="btn" id="dnB">Yes</button></div>`);
+    const done = () => { closeModal(); toast('Thank you. Every keystroke helps us improve Woogle Docs.', true); };
+    $('#dnA').addEventListener('click', done);
+    $('#dnB').addEventListener('click', done);
+  }
+});
+$$('.docs-fmt').forEach(b => b.addEventListener('click', () => toast('Formatting applied somewhere in the document.', true)));
+$$('.docs-menu').forEach(b => b.addEventListener('click', () => toast('This menu has been simplified for your safety.', false)));
+$('#docsShare').addEventListener('click', () => toast('Shared with Your Boss (editor). This cannot be undone.', true));
+
+/* ============================================================ TUBE */
+const tubeVideos = [
+  ['10 Hours of Rain Sounds (No Rain)','Ambient Plus','4.2M views · 3 days ago',0],
+  ['I Built a Tiny House for My Landlord','Chad Everyday','892K views · 1 week ago',1],
+  ['Unboxing the Box the Unboxing Came In','BoxWatch','2.1M views · 2 days ago',2],
+  ['ASMR: Someone Reorganizing Your Files','softclicks','667K views · 5 days ago',3],
+  ['Day in the Life of a Loading Bar','Woogle Originals','12M views · 1 month ago',4],
+  ['We Bought 100 Mystery Boxes (All Empty)','BoxWatch','7.8M views · 3 weeks ago',5],
+  ['How to Fold a Fitted Sheet (Impossible)','HomeCore','3.4M views · 6 days ago',6],
+  ['Ranking Every Room Temperature','Chad Everyday','1.1M views · 4 days ago',7],
+  ['My 3:00 AM Morning Routine','riseandgrind','9.3M views · 2 weeks ago',8],
+  ['Silent Vlog: I Say Nothing for 40 Minutes','quietlife','445K views · 1 day ago',9],
+  ['Top 10 Fonts That Betrayed Me','TypeHype','2.9M views · 5 days ago',10],
+  ['POV: You Almost Clicked This Video','Woogle Originals','41M views · 8 hours ago',11]
+];
+const tubeHues = [[210,240],[10,40],[280,320],[160,190],[30,60],[340,10],[90,130],[200,170],[250,290],[130,100],[20,350],[300,220]];
+const tubeDur = ['12:04','8:47','23:11','1:02:44','0:31','17:38','∞','9:59','41:20','40:00','14:22','0:03'];
+function tubeThumb(i){
+  const h = tubeHues[i % tubeHues.length];
+  return `<svg class="tube-thumb" viewBox="0 0 320 180" role="img"><defs><linearGradient id="tg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h[0]},70%,55%)"/><stop offset="1" stop-color="hsl(${h[1]},70%,40%)"/></linearGradient></defs><rect width="320" height="180" fill="url(#tg${i})"/><circle cx="160" cy="90" r="30" fill="rgba(0,0,0,.45)"/><path d="M150 74l26 16-26 16z" fill="#fff"/><rect x="262" y="150" width="48" height="22" rx="3" fill="rgba(0,0,0,.75)"/><text x="286" y="166" text-anchor="middle" font-size="13" fill="#fff" font-family="Arial">${tubeDur[i]}</text></svg>`;
+}
+const tubeGrid = $('#tubeGrid');
+let tubeAttempts = 0;
+const tubeState = new WeakMap();
+function renderTube(order){
+  tubeGrid.innerHTML = '';
+  order.forEach(i => {
+    const v = tubeVideos[i];
+    const card = document.createElement('button');
+    card.className = 'tube-card';
+    card.setAttribute('aria-label', 'Play: ' + v[0]);
+    card.innerHTML = tubeThumb(i) +
+      `<div class="tube-info"><div class="tube-ch" style="background:hsl(${tubeHues[i][0]},50%,45%)"></div><div><div class="tube-t">${esc(v[0])}</div><div class="tube-m">${esc(v[1])}<br>${esc(v[2])}</div></div></div>`;
+    card.addEventListener('pointerenter', e => flee(card, e.clientX, e.clientY));
+    card.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      flee(card, t.clientX, t.clientY);
+      e.preventDefault();
+    }, {passive:false});
+    card.addEventListener('click', () => {
+      openModal(`<h2>This video is unavailable</h2><p style="color:var(--muted);margin-bottom:20px">The uploader has made this video private, public, and gone. Please try a different video, or the same one.</p><button class="btn" onclick="document.getElementById('modalBack').classList.remove('show')">OK</button>`);
+    });
+    tubeGrid.appendChild(card);
+  });
+}
+renderTube(tubeVideos.map((_,i) => i));
+function flee(card, px, py){
+  tubeAttempts++;
+  const s = tubeState.get(card) || {x:0, y:0};
+  const r = card.getBoundingClientRect();
+  const g = tubeGrid.getBoundingClientRect();
+  const baseL = r.left - s.x, baseT = r.top - s.y;
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const dx = cx - px, dy = cy - py;
+  const len = Math.hypot(dx, dy) || 1;
+  const dist = 160 + Math.random()*200;
+  let nx = s.x + dx/len*dist + (Math.random()*120 - 60);
+  let ny = s.y + dy/len*dist + (Math.random()*120 - 60);
+  const minX = g.left - baseL - 40, maxX = g.right - (baseL + r.width) + 40;
+  const minY = g.top - baseT - 20, maxY = Math.min(g.bottom, window.scrollY + innerHeight + 200) - (baseT + r.height);
+  nx = Math.max(minX, Math.min(nx, maxX));
+  ny = Math.max(minY, Math.min(ny, maxY));
+  if(Math.abs(nx - s.x) < 50 && Math.abs(ny - s.y) < 50){
+    nx = minX + Math.random()*(maxX - minX);
+    ny = minY + Math.random()*(maxY - minY);
+  }
+  tubeState.set(card, {x:nx, y:ny});
+  card.style.transform = `translate(${nx}px, ${ny}px)`;
+  card.style.zIndex = 10;
+  if(tubeAttempts === 6) toast('Tip: hover over a video to preview it.', false);
+  if(tubeAttempts === 14) toast('You seem interested in these videos. Recommendations updated.', true);
+  if(tubeAttempts === 30) toast('Achievement unlocked: 30 videos considered.', true);
+}
+$('#tubeSearch').addEventListener('submit', e => {
+  e.preventDefault();
+  renderTube(tubeVideos.map((_,i) => i).sort(() => Math.random() - .5));
+  toast('Showing results tailored to your interests.', true);
+});
+$('#tubeChips').addEventListener('click', e => {
+  const c = e.target.closest('.chip');
+  if(!c) return;
+  $$('#tubeChips .chip').forEach(x => x.classList.toggle('on', x === c));
+  renderTube(tubeVideos.map((_,i) => i).sort(() => Math.random() - .5));
+});
+$('#tubeMic').addEventListener('click', () => toast('Listening… heard enough. Recommendations updated.', true));
+$('#tubeBell').addEventListener('click', () => toast('You have no notifications. The videos are avoiding you too.', false));
+$$('.tube-nav').forEach(b => b.addEventListener('click', () => toast('This section is the same as Home. All sections are Home.', false)));
+
+/* pre-roll ad with evasive skip button */
+let tubeSkipDodges = 0, tubeAdTimers = [];
+function tubeRunAd(){
+  const ad = $('#tubeAd'), skip = $('#tubeSkip');
+  tubeAdTimers.forEach(clearTimeout); tubeAdTimers = [];
+  ad.classList.add('show');
+  skip.disabled = true;
+  skip.style.transform = '';
+  tubeSkipDodges = 0;
+  let c = REDUCED ? 1 : 4;
+  skip.textContent = 'Skip in ' + c;
+  (function tick(){
+    c--;
+    if(c > 0){
+      skip.textContent = 'Skip in ' + c;
+      tubeAdTimers.push(setTimeout(tick, 1000));
+    } else {
+      skip.textContent = 'Skip Ad ▸';
+      skip.disabled = false;
+    }
+  })();
+  tubeAdTimers.push(setTimeout(tick, 1000));
+}
+$('#tubeSkip').addEventListener('pointerenter', e => {
+  const skip = e.currentTarget;
+  if(skip.disabled || tubeSkipDodges >= 2) return;
+  tubeSkipDodges++;
+  skip.style.transform = `translate(${-(80 + Math.random()*160)}px, ${-(30 + Math.random()*80)}px)`;
+});
+$('#tubeSkip').addEventListener('click', e => {
+  if(e.currentTarget.disabled) return;
+  $('#tubeAd').classList.remove('show');
+  toast('Ad skipped. It will be rescheduled.', true);
+});
+
+/* ============================================================ DRIVE */
+let driveSavedBytes = 0;
+$('#driveUploadBtn').addEventListener('click', () => $('#driveFile').click());
+$('#driveFile').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  e.target.value = '';
+  driveUpload(f.name, f.size || 1400000);
+});
+$('#driveSearch').addEventListener('submit', e => {
+  e.preventDefault();
+  toast('0 results. Your Drive remains perfectly empty.', true);
+});
+function driveUpload(name, size){
+  openModal(`<div class="upload-modal"><h2>Uploading 1 item</h2>
+    <div class="upload-file"><span>📄</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(name)}</span><span class="upload-pct" id="upPct">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="upFill"></div></div>
+    <div class="upload-speed" id="upSpeed">4.1 MB/s · encrypting · optimizing · caring</div></div>`);
+  const fill = $('#upFill'), pct = $('#upPct');
+  let p = 0;
+  const iv = setInterval(() => {
+    p += p < 82 ? (6 + Math.random()*10) : (p < 99 ? 1.1 : 0);
+    p = Math.min(p, 99);
+    fill.style.width = p + '%';
+    pct.textContent = Math.floor(p) + '%';
+    if(p >= 99){
+      clearInterval(iv);
+      $('#upSpeed').textContent = 'Finalizing…';
+      setTimeout(() => {
+        fill.style.width = '100%'; pct.textContent = '100%';
+        fill.style.background = 'var(--green)';
+        $('#upSpeed').textContent = 'Done';
+        setTimeout(() => {
+          closeModal();
+          driveSavedBytes += size;
+          $('#driveSaved').textContent = '↑ ' + fmtBytes(driveSavedBytes) + ' of space saved this session';
+          $('#driveAlert').classList.remove('hidden');
+          toast(`Upload complete! ${name} deleted to save space.`, true);
+        }, REDUCED ? 100 : 700);
+      }, REDUCED ? 100 : 900);
+    }
+  }, REDUCED ? 30 : 160);
+}
+function fmtBytes(b){
+  if(b > 1e9) return (b/1e9).toFixed(1) + ' GB';
+  if(b > 1e6) return (b/1e6).toFixed(1) + ' MB';
+  if(b > 1e3) return (b/1e3).toFixed(1) + ' KB';
+  return b + ' B';
+}
+
+/* ============================================================ MAPS
+   Real places via Nominatim (OpenStreetMap), real great-circle distance,
+   ETA recalculated at boat speeds. Falls back to nautical guesswork offline. */
+const MAPS_HOME = {lat:37.7793, lon:-122.4193, name:'Woogle HQ, San Francisco, California'};
+let leafletReady = null, mapsMap = null, routeLayer = null, boatTimer = null;
+function loadLeaflet(){
+  if(!leafletReady) leafletReady = new Promise((res, rej) => {
+    if(window.L){ res(); return; }
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.onload = () => res();
+    s.onerror = () => rej(new Error('leaflet failed'));
+    document.head.appendChild(s);
+    setTimeout(() => rej(new Error('leaflet timeout')), 9000);
+  });
+  return leafletReady;
+}
+async function geocode(q){
+  const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=en&q=' + encodeURIComponent(q));
+  if(!r.ok) throw new Error('geocode http ' + r.status);
+  const j = await r.json();
+  if(!j.length) throw new Error('notfound');
+  return {lat:+j[0].lat, lon:+j[0].lon, name:j[0].display_name};
+}
+function haversineKm(a, b){
+  const rad = x => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon/2)**2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+function greatCircle(a, b, n){
+  const rad = x => x*Math.PI/180, deg = x => x*180/Math.PI;
+  const vec = p => { const la = rad(p.lat), lo = rad(p.lon); return [Math.cos(la)*Math.cos(lo), Math.cos(la)*Math.sin(lo), Math.sin(la)]; };
+  const v1 = vec(a), v2 = vec(b);
+  const dot = Math.min(1, Math.max(-1, v1[0]*v2[0] + v1[1]*v2[1] + v1[2]*v2[2]));
+  const ang = Math.acos(dot);
+  const pts = [];
+  for(let i = 0; i <= n; i++){
+    const f = i/n;
+    let x, y, z;
+    if(ang < 1e-6){ x = v1[0]; y = v1[1]; z = v1[2]; }
+    else {
+      const s1 = Math.sin((1-f)*ang)/Math.sin(ang), s2 = Math.sin(f*ang)/Math.sin(ang);
+      x = s1*v1[0] + s2*v2[0]; y = s1*v1[1] + s2*v2[1]; z = s1*v1[2] + s2*v2[2];
+    }
+    pts.push([deg(Math.asin(z)), deg(Math.atan2(y, x))]);
+  }
+  /* unwrap longitudes so the line crosses the antimeridian instead of the whole map */
+  for(let i = 1; i < pts.length; i++){
+    while(pts[i][1] - pts[i-1][1] > 180) pts[i][1] -= 360;
+    while(pts[i][1] - pts[i-1][1] < -180) pts[i][1] += 360;
+  }
+  return pts;
+}
+function fmtDur(hours){
+  if(hours < 1) return Math.max(2, Math.round(hours*60)) + ' min';
+  if(hours < 48) return Math.round(hours) + ' hr';
+  const days = hours/24;
+  if(days < 14) return Math.floor(days) + ' days ' + Math.round((days%1)*24) + ' hr';
+  return Math.floor(days/7) + ' wk ' + Math.floor(days%7) + ' days';
+}
+function fmtMi(mi){ return mi >= 10 ? Math.round(mi).toLocaleString() + ' mi' : (Math.round(mi*10)/10) + ' mi'; }
+function shortName(n){ return n.split(',')[0]; }
+function renderRoute(from, to){
+  const km = haversineKm(from, to);
+  const seaKm = km * 1.6 + 3; /* official detour factor: avoids efficiency */
+  const mi = seaKm / 1.609;
+  const hours = seaKm * (0.6/22 + 0.3/3.5 + 0.1/4.5); /* ferry, rowing, walking */
+  const fromS = shortName(from.name), toS = shortName(to.name);
+  $('#mapsEta').textContent = fmtDur(hours);
+  $('#mapsDesc').textContent = `${fmtMi(mi)} · Fastest route, mostly by sea. Avoids highways, tolls, and efficiency.`;
+  $('#mapsAlt1').textContent = `By car: ${fmtDur(km/95)} — unavailable in your region.`;
+  $('#mapsAlt2').textContent = `Walking + light swimming: ${fmtDur(seaKm/4.2)} — recommended.`;
+  $('#mapsDestLabel').textContent = toS.length > 14 ? toS.slice(0,14)+'…' : toS;
+  const steps = [
+    ['🚶', `Head toward the water from ${fromS}`, 0.3],
+    ['↰', 'Turn left. Then left. Then left once more (calibration loop)', 2.1],
+    ['⛴️', 'Board the ferry at the nearest pier. Any ferry. Trust the ferry', mi*0.42],
+    ['🚣', 'Ferry service ends here. Row', mi*0.16],
+    ['⛴️', 'Transfer to a second, smaller, angrier ferry', mi*0.27],
+    ['🚶', 'Walk along the coastline until morale improves', mi*0.03],
+    ['🚣', 'Row upstream. The current is part of the route', mi*0.07],
+    ['↱', 'At the lighthouse, ask for Dave. Dave knows the way', 0.1],
+    ['⛴️', 'Final ferry. This one is mandatory', mi*0.05],
+    ['📍', `Arrive at ${toS} (approximate)`, 0]
+  ];
+  $('#mapsSteps').innerHTML = steps.map(s =>
+    `<div class="route-step"><span class="ic">${s[0]}</span><span>${esc(s[1])}</span><span class="d">${s[2] ? fmtMi(s[2]) : ''}</span></div>`).join('');
+  $('#mapsResults').hidden = false;
+}
+async function drawLeaflet(from, to){
+  await loadLeaflet();
+  $('#mapsFakeSvg').style.display = 'none';
+  if(!mapsMap){
+    mapsMap = L.map('mapsMap');
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap contributors · Sea routes © Woogle'}).addTo(mapsMap);
+  }
+  if(routeLayer) routeLayer.remove();
+  clearInterval(boatTimer);
+  const pts = greatCircle(from, to, 80);
+  routeLayer = L.layerGroup().addTo(mapsMap);
+  L.polyline(pts, {color:'#4285F4', weight:4, dashArray:'1 12', lineCap:'round'}).addTo(routeLayer);
+  L.marker(pts[0], {icon: L.divIcon({className:'', html:'<div style="width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #4285F4;display:flex;align-items:center;justify-content:center;font:700 11px Arial">A</div>', iconSize:[22,22], iconAnchor:[11,11]})}).addTo(routeLayer);
+  L.marker(pts[pts.length-1], {icon: L.divIcon({className:'', html:'<div style="font-size:26px;line-height:1">📍</div>', iconSize:[26,26], iconAnchor:[13,24]})}).addTo(routeLayer);
+  const boat = L.marker(pts[0], {icon: L.divIcon({className:'', html:'<div style="font-size:22px;line-height:1">⛴️</div>', iconSize:[22,22], iconAnchor:[11,11]})}).addTo(routeLayer);
+  mapsMap.fitBounds(L.latLngBounds(pts).pad(0.2));
+  mapsMap.invalidateSize();
+  if(!REDUCED){
+    let bi = 0;
+    boatTimer = setInterval(() => { bi = (bi + 1) % pts.length; boat.setLatLng(pts[bi]); }, 150);
+  }
+}
+function mapsFallback(from, to){
+  const wk = 3 + Math.floor(Math.random()*3);
+  const dy = 1 + Math.floor(Math.random()*6);
+  const mi = (8000 + Math.floor(Math.random()*4000)).toLocaleString();
+  $('#mapsEta').textContent = `${wk} wk ${dy} days`;
+  $('#mapsDesc').textContent = `${mi} mi · Fastest route, mostly by sea. This route avoids highways, tolls, and land.`;
+  $('#mapsAlt1').textContent = `Alternative: ${wk+1} wk ${dy} days — via the Arctic Circle (scenic)`;
+  $('#mapsAlt2').textContent = `Alternative: ${wk+3} wk — walking (recommended)`;
+  $('#mapsDestLabel').textContent = to.length > 14 ? to.slice(0,14)+'…' : to;
+  const steps = [
+    ['🚶', `Head south on foot from ${from}`, '0.3 mi'],
+    ['↰', 'Turn left. Then left. Then left once more (calibration loop)', '2.1 mi'],
+    ['⛴️', 'Board the ferry at Pier 4. Any ferry. Trust the ferry', '843 mi'],
+    ['🚣', 'In 400 miles, ferry service ends. Row', '400 mi'],
+    ['⛴️', 'Transfer to a second, smaller, angrier ferry', '1,209 mi'],
+    ['🚶', 'Walk along the coastline until morale improves', '61 mi'],
+    ['🚣', 'Row upstream. The current is part of the route', '188 mi'],
+    ['↱', 'At the lighthouse, ask for Dave. Dave knows the way', '0.1 mi'],
+    ['⛴️', 'Final ferry. This one is mandatory', '2,940 mi'],
+    ['📍', `Arrive at ${to} (approximate)`, '']
+  ];
+  $('#mapsSteps').innerHTML = steps.map(s =>
+    `<div class="route-step"><span class="ic">${s[0]}</span><span>${esc(s[1])}</span><span class="d">${s[2]}</span></div>`).join('');
+  $('#mapsResults').hidden = false;
+}
+$('#mapsForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const fromQ = $('#mapsFrom').value.trim();
+  const toQ = $('#mapsTo').value.trim();
+  if(!toQ){ toast('Enter a destination. The sea is waiting.'); return; }
+  const btn = $('#mapsGo');
+  btn.disabled = true; btn.textContent = 'Consulting the sea…';
+  try{
+    const from = (!fromQ || /^home$/i.test(fromQ)) ? MAPS_HOME : await geocode(fromQ);
+    const to = await geocode(toQ);
+    renderRoute(from, to);
+    toast('Route found. Departure recommended: immediately.', true);
+    try{ await drawLeaflet(from, to); }
+    catch(err){ /* tiles unavailable — the panel still has the real route */ }
+  }catch(err){
+    mapsFallback(fromQ || 'Home', toQ || 'Somewhere');
+    toast('Location service unreachable — using nautical estimates.', true);
+  }finally{
+    btn.disabled = false; btn.textContent = 'Directions';
+  }
+});
+
+/* ============================================================ MEET */
+const strangers = [
+  {name:'Greg (unverified)', initial:'G', color:'#a1887f', lines:[
+    'Oh. I thought you\'d be taller.',
+    'I\'ve been in this meeting since March.',
+    'You have the same lamp as me. The exact same lamp.',
+    'Do you ever feel like the cursor is watching you?',
+    'You can leave, but the meeting stays with you.'
+  ]},
+  {name:'Deb from Facilities', initial:'D', color:'#7e57c2', lines:[
+    'I muted myself in 2019 and never came back.',
+    'Your background… I know that room.',
+    'We\'ve met before. You don\'t remember. That\'s fine.',
+    'I can see you have 41 tabs open. I counted.',
+    'When this call ends, one of us stays.'
+  ]},
+  {name:'Colin (Intern?)', initial:'C', color:'#26a69a', lines:[
+    'They told me someone would finally join.',
+    'I\'m not allowed to say who "they" are.',
+    'Can you see my screen? Not that one. The other one.',
+    'I\'ve prepared 340 slides. We have time.',
+    'This is my first day. It has lasted four years.'
+  ]}
+];
+let meetTimers = [];
+function meetStart(){
+  const s = rand(strangers);
+  $('#meetLobby').style.display = 'none';
+  $('#meetCall').classList.add('show');
+  $('#meetName').textContent = s.name;
+  $('#meetAvatar').textContent = s.initial;
+  $('#meetAvatar').style.background = s.color;
+  $('#meetCaption').innerHTML = '<span class="cap" style="opacity:.7">Connecting… pairing you with a participant…</span>';
+  let sec = 0;
+  meetTimers.push(setInterval(() => {
+    sec++;
+    $('#meetTime').textContent = String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0');
+  }, 1000));
+  let li = 0;
+  const speak = () => {
+    $('#meetCaption').innerHTML = `<span class="cap"><b>${esc(s.name.split(' ')[0])}:</b> ${esc(s.lines[li % s.lines.length])}</span>`;
+    li++;
+  };
+  meetTimers.push(setTimeout(speak, REDUCED ? 600 : 2200));
+  meetTimers.push(setInterval(speak, REDUCED ? 2500 : 5200));
+  meetTimers.push(setInterval(() => {
+    $('#meetUnstable').classList.add('show');
+    meetTimers.push(setTimeout(() => $('#meetUnstable').classList.remove('show'), 2600));
+  }, 9500));
+}
+$('#meetNew').addEventListener('click', meetStart);
+$('#meetJoin').addEventListener('click', () => {
+  toast('Code accepted. Every meeting is the same meeting.', true);
+  meetStart();
+});
+$('#meetMic').addEventListener('click', e => {
+  e.currentTarget.classList.toggle('off');
+  toast(e.currentTarget.classList.contains('off') ? 'You are muted. They can still hear you.' : 'Microphone on.', false);
+});
+$('#meetCam').addEventListener('click', e => {
+  e.currentTarget.classList.toggle('off');
+  toast(e.currentTarget.classList.contains('off') ? 'Camera off. Greg says he can still see you.' : 'Camera on.', false);
+});
+$('#meetLeave').addEventListener('click', () => {
+  meetTimers.forEach(t => { clearInterval(t); clearTimeout(t); });
+  meetTimers = [];
+  $('#meetCall').classList.remove('show');
+  $('#meetLobby').style.display = '';
+  toast('You left the meeting. The meeting has been informed.', true);
+});
+
+/* ============================================================ TRANSLATE */
+const trFlavors = [
+  {syll:['sch','wurm','fen','stein','kraft','zug','blitz','ung','hoff','dampf','vor','ge'], suf:['ung','keit','schaft','en'], cap:true},
+  {syll:['kka','tuu','ppi','lai','nen','ysta','joki','ää','iini','ksi','ölli','vaa'], suf:['nen','ksi','ssa'], cap:false},
+  {syll:['llan','gwy','dd','fydd','rhon','wll','aber','cym','ryd','ffor'], suf:['wy','dd','ch'], cap:false},
+  {syll:['sz','czy','prze','rz','wro','łow','ski','bie','gda','krzy'], suf:['ski','czek','ów'], cap:false},
+  {syll:['ザ','ケン','モリ','タツ','ヨル','シン','ゴマ','ハル','ネコ','ウミ'], suf:['デス','ネ',''], cap:false, nospacesyll:true},
+  {syll:['þor','ður','fjall','eyja','örn','skáld','vík','hraun','æði','gljúf'], suf:['ur','ið','nn'], cap:false}
+];
+let trFlavorIdx = 0, trTarget = 'French', trLastOut = '';
+function seedRand(str){
+  let h = 2166136261;
+  for(const ch of str){ h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); }
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  };
+}
+function fakeWord(word, flavor, salt){
+  const core = word.replace(/[^\p{L}\p{N}]/gu,'');
+  if(!core) return word;
+  const pre = word.slice(0, word.indexOf(core[0]));
+  const post = word.slice(word.lastIndexOf(core[core.length-1]) + 1);
+  const rnd = seedRand(core.toLowerCase() + salt);
+  const n = Math.max(1, Math.min(4, Math.round(core.length / 3)));
+  let out = '';
+  for(let i = 0; i < n; i++) out += flavor.syll[Math.floor(rnd() * flavor.syll.length)];
+  if(rnd() > .5) out += flavor.suf[Math.floor(rnd() * flavor.suf.length)];
+  if(!flavor.nospacesyll && (flavor.cap ? rnd() > .4 : /^[A-Z]/.test(core))) out = out[0].toUpperCase() + out.slice(1);
+  return pre + out + post;
+}
+$('#trTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]');
+  if(!b) return;
+  $$('#trTabs .lt').forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-selected', c === b); });
+  trTarget = b.dataset.lang;
+  $('#trOutHead').textContent = trTarget;
+});
+$('#trIn').addEventListener('input', () => {
+  $('#trCnt').textContent = $('#trIn').value.length.toLocaleString() + ' / 5,000';
+});
+$('#trGo').addEventListener('click', () => {
+  const src = $('#trIn').value.trim();
+  if(!src){ toast('Enter some text to translate.'); return; }
+  const flavor = trFlavors[trFlavorIdx % trFlavors.length];
+  const salt = String(trFlavorIdx);
+  trFlavorIdx++;
+  const out = src.split(/(\s+)/).map(tok => /\s/.test(tok) ? tok : fakeWord(tok, flavor, salt)).join('');
+  trLastOut = out;
+  const el = $('#trOut');
+  el.classList.remove('empty');
+  el.textContent = out;
+  $('#trOutHead').innerHTML = esc(trTarget) + ' <span style="color:var(--green)">✓ verified</span>';
+  const conf = (97 + Math.random()*2.9).toFixed(1);
+  $('#trConf').textContent = `Translated with ${conf}% confidence · Reviewed by native speakers`;
+});
+$('#trSwap').addEventListener('click', () => toast('Languages swapped. The direction was never load-bearing.', false));
+$('#trSpeak').addEventListener('click', () => {
+  if(!trLastOut){ toast('Nothing to read yet.'); return; }
+  unlockAudio();
+  speakSegments([trLastOut]);
+});
+$('#trCopy').addEventListener('click', () => {
+  if(!trLastOut){ toast('Nothing to copy yet.'); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(trLastOut) : Promise.reject()).catch(()=>{});
+  toast('Copied to clipboard (approximately).', true);
+});
+
+/* ============================================================ CALENDAR */
+const calEvents = {};
+const now = new Date();
+[['Standup', 3],['Dentist', 9],['Mom\'s birthday dinner', 17],['Quarterly review', 24]].forEach(p => {
+  (calEvents[p[1]] = calEvents[p[1]] || []).push(p[0]);
+});
+$('#calIconDay').textContent = now.getDate();
+function renderCal(){
+  const grid = $('#calGrid');
+  $('#calMonthLabel').textContent = now.toLocaleString('en-US', {month:'long', year:'numeric'});
+  const y = now.getFullYear(), m = now.getMonth();
+  const firstDow = new Date(y, m, 1).getDay();
+  const daysIn = new Date(y, m + 1, 0).getDate();
+  const daysPrev = new Date(y, m, 0).getDate();
+  let html = ['SUN','MON','TUE','WED','THU','FRI','SAT'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+  const cells = [];
+  for(let i = firstDow - 1; i >= 0; i--) cells.push({d: daysPrev - i, dim: true});
+  for(let d = 1; d <= daysIn; d++) cells.push({d, dim: false});
+  let nd = 0;
+  while(cells.length % 7){ nd++; cells.push({d: nd, dim: true}); }
+  cells.forEach(c => {
+    const today = !c.dim && c.d === now.getDate();
+    const evs = (!c.dim && calEvents[c.d] || []).map(t => `<div class="cal-ev">3:00 AM · ${esc(t)}</div>`).join('');
+    html += `<button class="cal-cell${c.dim ? ' dim' : ''}" ${c.dim ? 'disabled' : `data-day="${c.d}"`} aria-label="${c.dim ? 'Adjacent month' : 'Create event on day ' + c.d}"><span class="dn${today ? ' today' : ''}">${c.d}</span>${evs}</button>`;
+  });
+  grid.innerHTML = html;
+}
+renderCal();
+function calNag(){
+  setTimeout(() => toast('Reminder: "Standup" starts in 1 minute (3:00 AM).', false), 1800);
+}
+$('#calGrid').addEventListener('click', e => {
+  const cell = e.target.closest('.cal-cell[data-day]');
+  if(cell) calDialog(+cell.dataset.day);
+});
+$('#calCreate').addEventListener('click', () => calDialog(now.getDate()));
+function calDialog(day){
+  const monthName = now.toLocaleString('en-US', {month:'long'});
+  openModal(`<h2>New event · ${monthName} ${day}</h2>
+    <input class="field" id="evTitle" placeholder="Add title" aria-label="Event title">
+    <select class="field" id="evTime" aria-label="Event time">
+      ${['9:00 AM','10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM'].map(t => `<option${t === '2:00 PM' ? ' selected' : ''}>${t}</option>`).join('')}
+    </select>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn-outline" id="evCancel">Cancel</button><button class="btn" id="evSave">Save</button></div>`);
+  $('#evCancel').addEventListener('click', closeModal);
+  $('#evSave').addEventListener('click', () => {
+    const title = $('#evTitle').value.trim() || '(No title)';
+    (calEvents[day] = calEvents[day] || []).push(title);
+    closeModal();
+    renderCal();
+    setTimeout(() => toast('Event saved for 3:00 AM — peak availability detected for all attendees.', true), 350);
+  });
+  setTimeout(() => $('#evTitle').focus(), 60);
+}
+
+/* ============================================================ MAIL */
+const mailSeed = [
+  {from:'Woogle Team', subj:'Welcome to Woogle Mail!', snip:' — Your address has been shared with everyone who matters.', when:'9:14 AM', unread:true},
+  {from:'Your Boss', subj:'Why did you email me six times last night', snip:' — We need to talk about the attachments.', when:'8:02 AM', unread:true},
+  {from:'Woogle Security', subj:'New sign-in from your boss\'s phone', snip:' — If this was you, no action is needed. It was not you.', when:'3:00 AM', unread:true},
+  {from:'Woogle Calendar', subj:'Reminder: Standup at 3:00 AM', snip:' — Starting soon. Attendance is being noted.', when:'2:45 AM', unread:true}
+];
+function renderMail(){
+  $('#mailList').innerHTML = mailSeed.map(m =>
+    `<div class="mail-row ${m.unread ? 'unread' : 'read'}"><span class="ctl">☐</span><span class="ctl">☆</span><span class="from">${esc(m.from)}</span><span class="subj">${esc(m.subj)}<span>${esc(m.snip)}</span></span><span class="when">${esc(m.when)}</span></div>`).join('');
+  $('#mailCount').textContent = mailSeed.filter(m => m.unread).length;
+}
+renderMail();
+$('#mailSearch').addEventListener('submit', e => {
+  e.preventDefault();
+  toast('1 result found: it belongs to Your Boss now.', true);
+});
+$('#mailCompose').addEventListener('click', () => {
+  $('#composeWin').classList.add('show');
+  $('#mailTo').value = ''; $('#mailSubj').value = ''; $('#mailBody').value = '';
+  $('#mailNote').textContent = '';
+  setTimeout(() => $('#mailTo').focus(), 60);
+});
+$('#composeClose').addEventListener('click', () => $('#composeWin').classList.remove('show'));
+const mailTo = $('#mailTo'), mailNote = $('#mailNote');
+let mailFixTimer;
+function mailFix(){
+  if(mailTo.value.trim() && !/your boss/i.test(mailTo.value)){
+    mailTo.value = 'Your Boss <theboss@yourcompany.com>';
+    mailNote.textContent = '✓ Recipient improved';
+  }
+}
+mailTo.addEventListener('input', () => {
+  mailNote.textContent = '';
+  clearTimeout(mailFixTimer);
+  if(mailTo.value.trim()) mailFixTimer = setTimeout(mailFix, 900);
+});
+mailTo.addEventListener('blur', mailFix);
+$('#mailDiscard').addEventListener('click', () => {
+  $('#composeWin').classList.remove('show');
+  toast('Draft discarded and forwarded to Your Boss for record-keeping.', true);
+});
+$('#mailSend').addEventListener('click', () => {
+  const subj = $('#mailSubj').value.trim() || '(no subject)';
+  $('#composeWin').classList.remove('show');
+  mailSeed.unshift({from:'Me → Your Boss', subj, snip:' — Delivered. Read instantly. No reply expected.', when:'now', unread:false});
+  renderMail();
+  toast('Message sent to Your Boss. CC: Your Boss. Read receipt: instantly.', true);
+  setTimeout(() => {
+    mailSeed.unshift({from:'Your Boss', subj:'RE: ' + subj, snip:' — My office. 3:00 AM. Bring everything.', when:'now', unread:true});
+    renderMail();
+    toast('1 new message from Your Boss.', false);
+  }, 4000);
+});
+
+})();
+</script>
+</body>
+</html>

@@ -6,6 +6,18 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "4173"],
       "port": 4173
+    },
+    {
+      "name": "eid-nationality",
+      "runtimeExecutable": "/Users/ahmed/code/eid reader/.venv/bin/python",
+      "runtimeArgs": ["/Users/ahmed/code/eid reader/app.py"],
+      "port": 5051
+    },
+    {
+      "name": "eid-static-test",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8767", "--directory", "/private/tmp/claude-501/-Users-ahmed-code-pizza-site/4e476fd7-2846-47ad-9eea-cd34e8cb94cf/scratchpad/static-test"],
+      "port": 8767
     }
   ]
 }
